@@ -1,0 +1,665 @@
+#MD # Yes, RL Can Run a Building: Residual PPO
+
+People say reinforcement learning cannot beat a hand-written controller here.
+This notebook shows one that does, on buildings it never trained on, and submits it.
+
+If you use this notebook or the weights in [the dataset](https://www.kaggle.com/datasets/alexchilton/smart-buildings-residual-rl), an upvote on either is much appreciated :-)
+
+| | held-out building 8 (30 days, 5 climates) | 60 held-out generated buildings | public leaderboard |
+|---|---:|---:|---:|
+| public per-zone PI controller (zt) | 0.01358 | | 0.01420 |
+| the hand rule under our RL (zt + off-hours rule) | 0.01251 | | |
+| RL residual on that rule, seed 0, 2.0M steps | 0.01136 | | 0.01237 |
+| RL residual, seed 0, 2.5M steps | 0.01100 | | 0.01245 |
+| RL residual, seed 0, 3.0M steps (version 1 of this notebook) | 0.01065 | | 0.01224 |
+| RL residual, seed 1, 4.75M steps (version 2) | 0.01051 | | 0.01216 |
+| RL residual, seed 1, 5.0M steps (versions 3 to 9) | 0.01040 | | 0.01199 |
+| zone-target RL on the pre-start ramp rule, trained on the honest bill, 250k steps (version 10) | 0.01017 | 0.008634 | 0.01132 |
+| the same run at 750k steps, picked on 20 held-out generated buildings (versions 11, 13, 16-22) | 0.01026 | 0.008607 | 0.01128 |
+| version 10's weights retrained 750k steps on the shipped buildings plus 720 generated ones (version 12) | 0.01033 | | 0.01133 |
+| version 10's weights, 1.0M steps on 720 generated buildings with a decaying learning rate (B1, version 14) | | 0.008601 | 0.01127 |
+| the same run at 2.0M steps (version 15) | | 0.008602 | 0.01126 |
+| a wider net on 2,700 generated buildings, 12 workers per update, 3.0M steps (L1W12, version 23) | | 0.008468 | **0.01107** |
+| L1W12 @ 3.0M trained 8.0M more steps with a second seed (S2, version 24) | | 0.008403 | 0.01086 |
+| the same run at its end, 10.0M steps, learning rate decayed to zero (S2, version 25) | | 0.008321 | **0.01078** |
+| S2 @ 10M trained 2.0M more steps with a third seed at half the starting learning rate (S3, version 26) | | 0.008280 | **0.01070** |
+| the same run at 8.0M steps (S3, version 27) | | 0.008096 | 0.01067 |
+| the same run at its end, 10.0M steps, learning rate decayed to zero (S3, version 28) | | 0.008103 | 0.01069 |
+| S3 @ 8M + 5.0M steps with the residual acting at every hour (FA-long, version 29) | | 0.008052 | **0.01053** |
+| FA-long @ 3M + 1.0M steps with the off-hours rule switched off (rule-free, version 30) | | 0.008018 | 0.01067 |
+| FA-long @ 7.0M, the long run's later checkpoint (version 32; on the 60 buildings with the shipped bill: 0.007405) | | | **0.01053** (round 1 board, level with version 29) |
+| the same weights on the round 2 files (version 33, simulator patched 2026-11-18, new board, not comparable with the rows above) | | | 0.01109 (round 2 board) |
+
+Lower is better. Building 8 is on the simulator's shipped bill, the one the leaderboard uses; the 60 generated buildings are on the honest bill (section 4b).
+From version 11 on, checkpoints are picked on generated buildings that nothing trained on, not on building 8 (section 4d).
+Version 10's weights were trained on an honest bill and scored 0.01132 on the leaderboard, rank 147 of 461 on 2026-10-31.
+Version 11 ships the same run's 750k checkpoint (0.01128). Version 12, a retrain on 720 extra generated buildings, scored 0.01133: the 20-building judge could not separate checkpoints that close, so the judge grew to 60 buildings.
+B1 (versions 14 and 15) is the first run that does not get worse with training; it tied version 11 on the board (0.01127, 0.01126).
+Version 23 ships the long-run line of section 4f, a wider net on 2,700 generated buildings with 12 workers per update: 0.01107.
+Up to version 29, the 60 buildings and the leaderboard put every version with both numbers in the same order (section 4f); version 30 is the exception.
+Version 24 ships the second-seed run S2 at 8.0M steps (0.008403). Version 25 ships the same run at its last checkpoint, 10.0M steps (0.008321), the best on the 60 buildings so far. On the leaderboard they scored 0.01086 and **0.01078**, our best.
+Version 26 ships S3 at 2.0M steps (12.0M in the chain): 0.008280 on the 60 buildings and **0.01070** on the leaderboard, our best.
+Version 27 ships the same run at 8.0M steps (0.008096 on the 60 buildings, 0.01067 on the leaderboard) and version 28 at its last checkpoint, 10.0M steps (0.008103, 0.01069).
+Version 29 lets the residual act at every hour, not only in the rule's working hours (FA-long, section 4e): 0.008052 on the 60 buildings and **0.01053** on the leaderboard, our best.
+Version 30 also switches off the rule's off-hours margin (rule-free): better on the 60 buildings (0.008018) but worse on the leaderboard (0.01067), the first time the two disagree by more than the noise. The 60 buildings are scored on the honest bill and the leaderboard on the shipped one; whether that gap explains the flip is being measured.
+This version's weights: `fa2_all_from_s3_8m@7004160`.
+**Read section 4b before trusting the size of the earlier gain:** part of the 5.0M weights' gain comes from a simulator billing bug the RL found on its own.
+Billed honestly, the gain is -10.6%, not -16.9%; under the organisers' fix (PR #2) it is -9.0%. It is still a real gain.
+Everything below is measured; the training logs behind every plot ship in the dataset `smart-buildings-residual-rl`.
+Section 8 lists every version by date, and section 6b compares our policy with the public Apex v8 policy.
+The sections: 0 the problem, 1 the idea, 2 the network, 3 training, 4 results, 4b the billing bug (what is real), 4c what the RL cannot reach, 4d choosing the checkpoint, 4e giving the RL the night, 4f long runs (where the board gain came from), 5 what failed, 6 where next, 7 credits, then the submission.
+-----
+#MD ## 2026-11-18 format change
+
+On 2026-11-18 the organisers republished the competition files for round 2, and the leaderboard was cleared.
+Two simulator fixes change every score: the hot-water tank is now an energy balance and gas is billed as burner heat (starter-kit PR #2), and each air handler's return air is now mixed by VAV airflow, not by floor area.
+The submission interface did not change: a `Policy` subclass with `get_action(obs)`, served by `SmartBuildingsInferenceServer`, and the gateway writes `submission.parquet` (one row per scenario: `row_id`, `reward`).
+This version ships the same policy and the same weights as the 0.01053 version, unchanged, so it gets a score on the new board.
+Every leaderboard number in the table above is from the round 1 simulator; the new board's numbers are not comparable with them.
+-----
+#MD ## 0. The problem
+
+Control the HVAC of an unseen office building every 5 minutes for 30 days (8,640 steps).
+Each step the policy reads the building's sensors and sends setpoints and on/off commands.
+The reward mixes comfort, energy and carbon; the score is the mean over scenarios of `abs(mean(reward))`, lower is better.
+
+Training data: 6 buildings (`building_train_1, 2, 4, 5, 7, 8`), each in 5 climates (Atlanta, Denver, Fairbanks, Phoenix, Singapore).
+A building has 30-85 zones (rooms, each with a VAV box), 3-9 air handlers (AHUs) and one hot-water plant.
+The test buildings are hidden, so a policy must work on a building it has never seen.
+
+| entity | what it reads | what it commands |
+|---|---|---|
+| zone (VAV) | air temperature, heating/cooling setpoints, damper and reheat valve | damper, reheat valve |
+| AHU | supply air temperature and pressure, flows, outside air temperature, fan commands | supply temperature, static pressure, recirculation, run on/off |
+| plant | hot-water supply temperature, pressure, run status | water temperature, pressure, pump on/off |
+| global | time of day and week, occupancy, comfort mode now and soon | |
+
+Below: one real training scenario, its size and a few raw observations.
+-----
+import os, sys, json, shutil
+from pathlib import Path
+import numpy as np
+import matplotlib.pyplot as plt
+
+candidates = [Path('/kaggle/input/competitions/neurips-2026-smart-buildings'), Path('/kaggle/input/neurips-2026-smart-buildings')]
+DATA_ROOT = next(p for p in candidates if (p / 'smart_buildings').exists())
+sys.path.insert(0, str(DATA_ROOT)); sys.path.insert(0, str(DATA_ROOT / 'kaggle_evaluation'))
+W = next(Path(p) for p, d, f in os.walk('/kaggle/input') if 'skynet.pt' in f)
+os.makedirs('/tmp/pkg/skynet', exist_ok=True)                       # rebuild the package the dataset stores flat
+for f in ('__init__.py', 'base.py', 'features.py', 'nets.py', 'policy.py', 'zt_controller.py'):
+    shutil.copy(W / f, f'/tmp/pkg/skynet/{f}')
+sys.path.insert(0, '/tmp/pkg')
+C = json.loads((W / 'curves.json').read_text())
+RERUN = os.getenv('KAGGLE_IS_COMPETITION_RERUN') is not None
+print('data', DATA_ROOT, '| weights', (W / 'TAG.txt').read_text().strip(), '| scoring rerun:', RERUN)
+-----
+SCEN = DATA_ROOT / 'smart_buildings' / 'training_scenarios'
+if not RERUN and SCEN.exists():
+    import gin  # noqa: F401  (the simulator's config system)
+    cwd = os.getcwd(); os.chdir(DATA_ROOT)
+    try:
+        from smart_buildings import evaluate as E
+        d = SCEN / 'building_train_8' / 'atlanta_1'
+        env = E.load_hybrid_environment(d / 'config.gin'); env.metrics_path = None
+        meta = E.create_building_meta_data(env, d)
+        obs, _ = env.reset()
+        names = list(meta['observation_field_names'])
+        print(f"building_train_8 / atlanta_1: {len(meta['zone_temp_indices'])} zones, {len(meta['temp_indices'])} AHUs, "
+              f"{len(names)} observation fields, {meta['n_continuous_action']} continuous + {meta['n_discrete_action']} discrete actions")
+        for n in [x for x in names if x.startswith('VAV')][:6] + [x for x in names if x.startswith('ahs')][:4] + ['num_occupants', 'hod_sin_000']:
+            print(f'  {n:60s} {obs[names.index(n)]: .4f}')
+    finally:
+        os.chdir(cwd)
+else:
+    print('training scenarios not mounted (or scoring rerun): skipping the look at the data')
+-----
+#MD ## 1. The idea: learn a correction, not a controller
+
+A policy that starts from random actions spends its first million steps freezing and cooking the building.
+So the RL does not replace the controller; it adds a bounded correction to a decent hand rule:
+
+    action = clip(rule_action + correction, -1, 1)        correction = network output, last layer initialised to zero
+
+At step 0 the correction is exactly zero, so the untrained policy **is** the rule: it scores the rule's 0.01251 on day one,
+and every PPO update can only be judged against that.
+
+The rule (`zt_off`) is the public per-zone PI controller of **malyshevdanil** ([Smart Buildings Probe ZT Best](https://www.kaggle.com/code/malyshevdanil/smart-buildings-probe-zt-best), Apache-2.0)
+in its PI hours, plus an off-hours rule (everything to minimum, recirculation on, switches off).
+The RL acts only in the PI hours; outside them the rule acts alone.
+-----
+fig, ax = plt.subplots(figsize=(10, 3.2)); ax.axis('off')
+box = lambda x, y, t, c: ax.text(x, y, t, ha='center', va='center', fontsize=10, bbox=dict(boxstyle='round,pad=0.5', fc=c, ec='0.3'))
+box(0.08, 0.5, 'building\nsensors', '#e8f0fe'); box(0.33, 0.78, 'hand rule\n(per-zone PI\n+ off-hours)', '#fef3e2')
+box(0.33, 0.22, 'RL residual\n(shared nets per\nzone / AHU / plant)', '#e6f4ea'); box(0.6, 0.5, '+  then clip\nto [-1, 1]', '#f1f3f4')
+box(0.86, 0.5, 'setpoints and\non/off commands', '#e8f0fe')
+for (x0, y0, x1, y1) in [(0.14, 0.55, 0.26, 0.74), (0.14, 0.45, 0.26, 0.27), (0.4, 0.74, 0.54, 0.55), (0.41, 0.27, 0.54, 0.45),
+                         (0.33, 0.66, 0.33, 0.36), (0.66, 0.5, 0.78, 0.5)]:
+    ax.annotate('', (x1, y1), (x0, y0), arrowprops=dict(arrowstyle='->', color='0.3'))
+ax.text(0.345, 0.5, "rule's proposal is\nan input to the net", fontsize=8, color='0.35')
+ax.set_title('Residual control: the network only learns what to change about the rule'); plt.show()
+-----
+#MD ### Who decides what: the rule, the RL, or both
+
+**When.** The RL may act only inside the rule's PI hours: from the pre-start (2 h before occupancy, 4 h when it has been very cold) to the end of the work day, on weekdays.
+At night and at weekends the off-hours rule runs the building alone and the network's output is ignored.
+-----
+fig, ax = plt.subplots(figsize=(11, 2.6))
+spans = {'weekday, normal': [(0, 4, 'rule only (off-hours: all off)'), (4, 6, 'rule PI + RL (warm-up)'), (6, 19, 'rule PI + RL (occupied)'), (19, 24, 'rule only (off-hours: all off)')],
+         'weekday, deep cold': [(0, 2, 'rule only (off-hours: all off)'), (2, 6, 'rule PI + RL (warm-up)'), (6, 19, 'rule PI + RL (occupied)'), (19, 24, 'rule only (off-hours: all off)')],
+         'weekend': [(0, 24, 'rule only (off-hours: all off)')]}
+col = {'rule only (off-hours: all off)': '#fde2c8', 'rule PI + RL (warm-up)': '#b7e1c1', 'rule PI + RL (occupied)': '#6cc287'}
+for i, (row, ss) in enumerate(spans.items()):
+    for a, b, lab in ss:
+        ax.barh(i, b - a, left=a, color=col[lab], edgecolor='0.4', label=lab)
+ax.set_yticks(range(len(spans))); ax.set_yticklabels(list(spans)); ax.invert_yaxis(); ax.set_xticks(range(0, 25, 2)); ax.set_xlabel('hour of day')
+h, l = ax.get_legend_handles_labels(); u = dict(zip(l, h)); ax.legend(u.values(), u.keys(), fontsize=8, loc='upper center', bbox_to_anchor=(0.5, -0.35), ncol=3)
+ax.set_title('when the RL may act (green); the start of the green band is a rule constant, not an RL choice'); plt.tight_layout(); plt.show()
+-----
+#MD **What.** Inside those hours, lever by lever:
+
+| lever | who sets it | what the RL can do |
+|---|---|---|
+| when the warm-up starts and the day ends | **rule only** (fixed constants) | nothing |
+| everything at night and at weekends | **rule only** (all off, recirculation on) | nothing |
+| zone damper and reheat valve | rule (per-zone PI loop) **+ RL** correction | adds a correction every 5 minutes; the PI loop's integral pulls a lasting push back out |
+| zone target temperature | rule (band centre, shifted by demand) **+ RL** | shifts the PI loop's own target by up to +-1 K inside the band (the zone-target head, in this version's weights; section 4c), so the loop helps instead of fighting |
+| air handler supply temperature, static pressure, outside-air share | rule **+ RL** correction | adds a correction every 5 minutes |
+| air handler on/off | **rule** (every air handler forced on in PI hours) | a switch vote through a dead zone, rarely cast; a learned on/off output switched heating off in the cold (section 5) |
+| hot-water temperature and pressure | rule (follows the zones' heat demand) **+ RL** correction | adds a correction every 5 minutes |
+| boiler pump on/off | **rule** (on in PI hours) | the same vote; the same learned on/off output (section 5) |
+
+So the RL fine-tunes continuous setpoints during working hours.
+The decisions that set most of the heat, when the warm-up starts and which units run, are still the rule's.
+Section 4c measures what that costs; section 5 records what happened when we gave the learner the warm-up start (it got worse).
+
+## 2. The network: one small net per entity type, shared across buildings
+
+Buildings differ in size, so the policy has **one zone net applied to every zone, one AHU net to every AHU, one plant net**.
+The same weights serve a 30-zone and an 85-zone building.
+Each net reads only its own entity's features (its sensors, its comfort-band errors, the rule's proposal for it, its AHU's state,
+time and weather), and outputs that entity's correction. The AHU features include pooled statistics of its zones.
+
+Exploration is a Gaussian on each correction; on/off switches are votes that only flip a switch past +-0.5.
+The critic (value function) mean-pools all entity embeddings.
+-----
+import torch
+from skynet.features import ZONE_FIELDS, AHU_FIELDS, PLANT_FIELDS, GLOBAL_FIELDS, N_ZONE, N_AHU, N_PLANT, ZONE_OUT, AHU_OUT, PLANT_OUT
+from skynet.policy import load
+NET, PARAMS, SCALE, LATCH = load(W / 'skynet.pt')
+print(f'zone net: {N_ZONE} inputs -> {ZONE_OUT} corrections (damper, reheat)')
+print(f'AHU net:  {N_AHU} inputs -> {AHU_OUT} (supply temperature, pressure, recirculation, run vote)')
+print(f'plant net: {N_PLANT} inputs -> {PLANT_OUT} (water temperature, pressure, pump vote)')
+print('zone sensor fields:', [f for f, _ in ZONE_FIELDS])
+print('global fields:', GLOBAL_FIELDS, '+ occupancy, outside temperature, in-comfort-hours flag')
+print(f'parameters: {sum(p.numel() for p in NET.parameters()):,}  | base {PARAMS} | correction scale {SCALE}')
+-----
+#MD ## 3. Training
+
+PPO on 5 of the 6 training buildings x 5 climates = 25 scenarios, each a full 30-day episode, played back to back by 6 parallel workers.
+Building 8 is **never trained on**; every checkpoint is scored on its 5 climates with the mean action (no exploration noise).
+A second fold holds out building 7 instead.
+The shipped weights come from a chain of runs, each starting from the previous run's weights (diagram below): 5.0M steps on the off-hours rule (versions 3-9), 4.0M with the zone-target head (section 4c), 250k on the pre-start ramp rule (m3r, version 10), then a wider net (W1, 2M), 1.23M on 2,700 generated buildings (L1), 3.0M with 12 workers per update (L1W12, version 23) 10.0M with a second seed (S2, versions 24-25) and 10.0M with a third seed (S3, versions 26-28).
+From B1 on (section 4d), every run trains on generated buildings as well as the shipped ones: 720, then 2,700.
+The workers now run asynchronously: each samples with its own copy of the network and steps until a shared counter is reached, about 140-200 steps per second against about 120 in lockstep (checked against the lockstep run: 0.01005 / 0.00999 at 250k / 500k vs 0.01018 / 0.01015).
+-----
+a = C['args']
+print('PPO settings of the shipped run:')
+for k in ('n_steps', 'workers', 'epochs', 'minibatch', 'lr', 'gamma', 'lam', 'clip', 'vf_coef', 'reward_scale', 'scale', 'd', 'depth'):
+    print(f'  {k:13s} {a[k]}')
+print(f"  rollout per update = n_steps x workers = {a['n_steps'] * a['workers']} steps; one 30-day episode = 8,640 steps")
+-----
+#MD ## 3b. Train it yourself
+
+The dataset also carries the trainer (`skynet_train.py`), its workers (`env.py`), the evaluator and the tuned rule constants.
+The cell below rebuilds the training tree in `/kaggle/working/sb` and runs a short PPO training from the shipped weights: 2 workers, 4 updates of 1,024 steps.
+That is a smoke run to show the loop works here, not a useful amount of training; a real run is 1-5M steps (hours on a CPU, see the dataset card).
+It is skipped in the scoring rerun.
+-----
+import subprocess
+if not RERUN:
+    SB = Path('/kaggle/working/sb'); (SB / 'skynet').mkdir(parents=True, exist_ok=True)
+    for f in ('__init__.py', 'base.py', 'features.py', 'nets.py', 'policy.py', 'zt_controller.py', 'env.py', 'selection_set.json', 'selection_extra.json'):
+        shutil.copy(W / f, SB / 'skynet' / f)
+    for f in ('skynet_train.py', 'skynet_eval.py', 'sbrl.py', 'cma_search.py'):
+        shutil.copy(W / f, SB / f)
+    for name, log in {'hist_cma.jsonl': 'cma', 'hist_cma_zt.jsonl': 'cma_zt', 'hist_cma_zt_gen.jsonl': 'cma_zt_gen', 'hist_cma_zt_warm.jsonl': 'cma_zt_warm'}.items():
+        (SB / 'logs' / log).mkdir(parents=True, exist_ok=True); shutil.copy(W / name, SB / 'logs' / log / 'history.jsonl')
+    cmd = [sys.executable, '-u', 'skynet_train.py', '--run', 'kaggle_smoke', '--init', str(W / 'skynet.pt'), '--base', C['args'].get('base', 'zt_off'),
+           '--scale', str(C['args']['scale']), '--workers', '2', '--n-steps', '512', '--steps', '4096', '--no-eval']
+    print(' '.join(cmd[1:]))
+    r = subprocess.run(cmd, cwd=SB, env=dict(os.environ, SB_KIT=str(DATA_ROOT)), capture_output=True, text=True, timeout=1800)
+    print('\n'.join(l for l in r.stdout.splitlines() if not l.startswith('base params')))
+    print(r.stderr[-3000:] if r.returncode else f'exit {r.returncode}; checkpoint in {SB}/data/skynet/kaggle_smoke/')
+-----
+#MD ## 4. Results
+
+The held-out curve is the honest one: building 8 is a building the policy has never seen.
+-----
+mean = lambda s: float(np.mean(list(s.values())))
+fig, axs = plt.subplots(1, 2, figsize=(13, 4.2))
+for ax, key, rule, zt, title in [(axs[0], 'rl_b8_seed0', 'rule_b8', 'zt_b8', 'held-out building 8'),
+                                 (axs[1], 'rl_b7_seed0', 'rule_b7', 'zt_b7', 'held-out building 7 (second fold)')]:
+    e = C[key]; ax.plot([r['steps'] / 1e6 for r in e], [mean(r['scores']) for r in e], 'o-', label='RL residual, seed 0', color='tab:green')
+    if key == 'rl_b8_seed0':
+        e1 = C['rl_b8_seed1']; ax.plot([r['steps'] / 1e6 for r in e1], [mean(r['scores']) for r in e1], 's--', label='RL residual, seed 1', color='tab:olive')
+    ax.axhline(mean(C[rule]), color='tab:orange', label=f'the rule alone {mean(C[rule]):.5f}')
+    ax.axhline(mean(C[zt]), color='tab:red', ls=':', label=f'public zt {mean(C[zt]):.5f}')
+    ax.set_xlabel('training steps (millions)'); ax.set_ylabel('score (lower is better)'); ax.set_title(title); ax.legend(fontsize=8); ax.grid(alpha=.3)
+plt.tight_layout(); plt.show()
+best = min(C['rl_b8_seed0'] + C['rl_b8_seed1'], key=lambda r: mean(r['scores']))
+print(f"best building-8 checkpoint {best['steps']:,} steps: {mean(best['scores']):.5f} vs rule {mean(C['rule_b8']):.5f} "
+      f"({100 * (mean(best['scores']) / mean(C['rule_b8']) - 1):+.1f}%)  | shipped weights: {C['tag']}")
+-----
+#MD Reading it:
+
+- The RL beats its own rule on both held-out buildings. Seed 1 at 5.0M steps was the best checkpoint of this first stage, 0.01040 (-16.9% vs the rule), and versions 3-9 shipped it; the later stages (sections 4c, 4d) start from it. Past 5.0M it got worse again (0.01111 at 5.5M).
+- The curve is not monotone: it got **worse** between 500k and 1M steps before improving again. Stopping at the dip would have been wrong (we nearly did).
+- Seed 0 peaked at 3.0M (0.01065) and has drifted to about 0.011 since, out to 6.75M; seed 1 overtook it after 4M. One seed is not the whole story, and neither is one checkpoint.
+- Seed 1's mean hides a near-miss: at 3.0-3.5M its Fairbanks (coldest climate) score jumped from 0.027 to 0.96, 0.56 and 0.55, then came back to 0.027 at 3.75M. The 3.0M mean (0.198) only looks bad because of that one climate. Check the worst climate of a checkpoint, not just its mean.
+
+Where the gain comes from, per climate:
+-----
+cl = list(C['rule_b8']); x = np.arange(len(cl)); w = 0.27
+fig, ax = plt.subplots(figsize=(10, 3.8))
+for i, (lab, s, c) in enumerate([('public zt', C['zt_b8'], 'tab:red'), ('the rule', C['rule_b8'], 'tab:orange'), (f"RL {best['steps']/1e6:.2f}M", best['scores'], 'tab:green')]):
+    ax.bar(x + (i - 1) * w, [s[k] for k in cl], w, label=lab, color=c)
+ax.set_xticks(x); ax.set_xticklabels(cl); ax.set_ylabel('score (lower is better)'); ax.set_title('held-out building 8, per climate'); ax.legend(); ax.grid(axis='y', alpha=.3)
+plt.show()
+for k in cl:
+    print(f"{k:14s} rule {C['rule_b8'][k]:.5f}  RL {best['scores'][k]:.5f}  ({100 * (best['scores'][k] / C['rule_b8'][k] - 1):+.1f}%)")
+-----
+#MD Does the held-out building predict the leaderboard? For every submission so far, the board was 5-15% above held-out building 8,
+and the order was the same (the longer RL runs sit at the top of that range):
+-----
+b = C['board']
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.scatter([r['held_out'] for r in b], [r['board'] for r in b])
+for r in b: ax.annotate(r['what'], (r['held_out'], r['board']), fontsize=7, xytext=(4, -3), textcoords='offset points')
+lo, hi = 0.0105, 0.035; ax.plot([lo, hi], [lo, hi], 'k:', lw=.8, label='y = x'); ax.set_xscale('log'); ax.set_yscale('log')
+ax.set_xlabel('held-out building 8'); ax.set_ylabel('public leaderboard'); ax.legend(); ax.grid(alpha=.3); plt.show()
+print('board / held-out:', [round(r['board'] / r['held_out'], 3) for r in b])
+-----
+#MD ## 4b. Is part of the gain a billing bug? Yes, about 39%. The rest is real.
+
+The simulator bills the boiler for hot water at its **setpoint**, but the coils draw water at the tank's **actual** temperature (forum discussion 752142; the organisers' fix is PR #2).
+When the setpoint sits below the tank temperature, heat leaves the tank without being billed.
+We never told the RL about this, and we never use it on purpose. It found it anyway: over 30 days in Fairbanks the 5.0M weights drew 914 kWh more heat from the tank than they were billed for.
+
+To measure what is left without the bug we re-billed every run honestly: the flow is billed at the tank's actual temperature, the dynamics are unchanged
+(the observations are byte-identical for 1,500 steps). We also ran the organisers' PR #2 simulator, which changes the tank itself.
+
+| held-out building 8, 30 days | rule | RL 5.0M | RL gain |
+|---|---:|---:|---:|
+| simulator as shipped (the board today) | 0.01251 | 0.01040 | -16.9% |
+| honest bill (flow billed at the tank temperature) | 0.01207 | 0.01079 | **-10.6%** |
+| organisers' fix, PR #2 (energy-balanced tank) | 0.01178 | 0.01072 | -9.0% |
+
+- **Negative:** 0.00211 of gain on the shipped bill, 0.00128 on the honest bill, so about 39% of the shipped gain depends on the bug.
+- **Positive:** the rest survives both checks. Delivered heat in Fairbanks falls 7.2%; that is physics, not accounting.
+- From here on every run we train and every number we compare is on the honest bill. A board score would still be on the shipped simulator.
+-----
+H = C['honest']; cl = list(H['rule'])
+fig, ax = plt.subplots(figsize=(8, 3.4))
+rows = [('shipped bill', 0.01251, 0.01040), ('honest bill', mean(H['rule']), mean(H['rl5m'])), ('PR #2 simulator', 0.01178, 0.01072)]
+x = np.arange(len(rows))
+ax.bar(x - 0.2, [r[1] for r in rows], 0.4, label='the rule', color='tab:orange'); ax.bar(x + 0.2, [r[2] for r in rows], 0.4, label='RL 5.0M', color='tab:green')
+for i, (_, a, b) in enumerate(rows): ax.text(i + 0.2, b, f"{100 * (b / a - 1):+.1f}%", ha='center', va='bottom', fontsize=9)
+ax.set_xticks(x); ax.set_xticklabels([r[0] for r in rows]); ax.set_ylim(0.009, 0.0131); ax.set_ylabel('score (lower is better)')
+ax.set_title('held-out building 8: the gain shrinks once the tank is billed honestly, and survives'); ax.legend(); ax.grid(axis='y', alpha=.3); plt.show()
+-----
+#MD ## 4c. What the RL cannot reach, and the first fix
+
+Fairbanks is about half of the score. Where does its gas go? By hour of day (30 days, rule vs RL 5.0M):
+-----
+g = C['gas_hours']
+fig, ax = plt.subplots(figsize=(10, 3.4))
+ax.bar([r['hour'] - 0.2 for r in g], [r['rule'] for r in g], 0.4, label='the rule', color='tab:orange')
+ax.bar([r['hour'] + 0.2 for r in g], [r['rl'] for r in g], 0.4, label='RL 5.0M', color='tab:green')
+ax.set_xlabel('hour of day'); ax.set_ylabel('gas, kWh over 30 days'); ax.set_title('fairbanks_8: gas by hour'); ax.legend(); ax.grid(axis='y', alpha=.3); plt.show()
+tot = sum(r['rule'] for r in g); early = sum(r['rule'] for r in g if 4 <= r['hour'] <= 6)
+print(f"rule: {100 * early / tot:.0f}% of the gas burns at 04:00-06:59, the morning warm-up")
+-----
+#MD Reading it:
+
+- Almost all of the gas (99.8%) burns in the hours the residual may act, and the largest share is the morning warm-up.
+- Yet the RL saves almost nothing in daytime, and its Fairbanks score (0.02633) equals the tuned rule's. Why? Most heat is set by levers the residual cannot move:
+  - the residual acts only inside the rule's PI hours, so **when** the warm-up starts is the rule's choice, not the RL's;
+  - every air handler is forced on in those hours, so it always heats 30% outside air;
+  - each zone's PI loop pulls the temperature back to its target, so a residual push on a damper is cancelled by the loop's integral;
+  - the net sees neither the PI's target nor its integral.
+- **The first fix: give the RL the target.** A third output per zone shifts the PI's own target by up to +-1 K (inside the comfort band), so the loop helps instead of fighting.
+  Started from the 5.0M weights, on the CMA-tuned rule, honest bill:
+-----
+zt_ = C['honest']['zone_target']; ref = C['honest']
+x = [r['steps'] / 1e6 for r in zt_]
+fig, axs = plt.subplots(1, 2, figsize=(12, 3.6))
+for ax, key, title in [(axs[0], None, 'mean over 5 climates'), (axs[1], 'fairbanks_8', 'fairbanks_8')]:
+    get = (lambda s: mean(s)) if key is None else (lambda s: s[key])
+    ax.plot(x, [get(r['scores']) for r in zt_], 'o-', ms=3, color='tab:blue', label='zone-target RL (from the 5.0M weights)')
+    ax.axhline(get(ref['rl5m']), color='tab:green', label=f"RL 5.0M {get(ref['rl5m']):.5f}")
+    ax.axhline(get(ref['cma_rule']), color='tab:orange', ls='--', label=f"tuned rule alone {get(ref['cma_rule']):.5f}")
+    ax.set_xlabel('training steps (M)'); ax.set_ylabel('score, honest bill'); ax.set_title(f'held-out building 8: {title}'); ax.legend(fontsize=7); ax.grid(alpha=.3)
+plt.tight_layout(); plt.show()
+for r in zt_:
+    print(f"{r['steps']:>9,} steps  mean {mean(r['scores']):.5f}  " + '  '.join(f"{k.split('_')[0]} {v:.5f}" for k, v in r['scores'].items()))
+print(f"RL 5.0M        mean {mean(ref['rl5m']):.5f}  |  tuned rule alone {mean(ref['cma_rule']):.5f}")
+-----
+#MD The run went to 5M steps. Reading it:
+
+- **Positive:** Fairbanks moves below the rule for the first time: 0.02563 at its best checkpoint (4.0M) against 0.02633 for both the tuned rule and the 5.0M weights. Phoenix improves steadily, to about 0.0101 against 0.01050.
+  At 250k it gained in Fairbanks and lost in Phoenix; by 750k it held both. It does learn to act differently per climate, given time.
+- **Negative:** the mean only ties the 5.0M weights. The best single checkpoint is 0.01062 (4.0M), but checkpoints bounce by about 0.00025 (one standard deviation), and the best 3-checkpoint average is 0.01080 against 0.01079.
+  Between 1.5M and 2.75M it drifted to 0.01151, mostly in Fairbanks (0.02881), then recovered: the same overtraining swing as every earlier run.
+- **Check on a second building** (building 7, which these runs train on, honest bill): 5.0M 0.00749, the zone-target run at 4.0M 0.00755. Fairbanks is better there too (0.00949 vs 0.01015), Denver worse (0.00745 vs 0.00581).
+- So version 9 kept the 5.0M weights. The zone-target run's 4.0M checkpoint became the starting point for the next experiment.
+- **Version 10 ships its successor:** the 4.0M checkpoint retrained for 250k steps on the rule with a pre-start ramp (the rule raises each zone's target 1 K per hour before arrival; section 5 lists the ramp variants that failed). Honest bill: building 8 0.01032, building 7 0.00712. Leaderboard: **0.01132** (was 0.01199).
+- **Caveat (found 2026-10-30):** the 4.0M checkpoint was picked as the best of 20 evaluations on building 8, so its building-8 score flatters it. Its 19 evaluations from 750k average 0.01098 (sd 0.00023), against 0.01109 for the rule alone. Most of the measured gain over the rule is the ramp rule plus that pick; the leaderboard (hidden buildings) is the honest check, and it moved.
+- **Version 11 ships the same run's 750k checkpoint**, picked on 20 held-out generated buildings rather than on building 8 (section 4d). Honest bill: building 8 0.01050, held-out generated 0.010958.
+- **Version 12 shipped version 10's weights retrained for 750k steps on the seven shipped buildings plus 720 generated ones** (section 4d); leaderboard 0.01133 against 0.01128 for version 11, whose weights version 13 ships again. Honest bill: building 8 0.01031, held-out generated 0.010744.
+
+## 4d. Choosing the checkpoint: building 8 alone was misleading
+
+Every checkpoint in this notebook up to version 10 was chosen by its score on building 8, the one shipped building we hold out.
+Version 10's successor (m4) beat m3r on building 8 (0.01019 against 0.01032) and then lost on the leaderboard (0.01150 against 0.01132).
+So we built a second judge: 20 generated buildings (4 per board climate, 7 days each) that no training run and no rule tuning ever saw.
+It has to agree with the leaderboard before it judges anything: it ranks m3r above m4 on both bills (shipped bill: 0.010841 against 0.011005, a gap of 0.000164; the leaderboard gap is 0.00018). Building 8 ranked them the other way.
+
+| checkpoint | held-out generated (honest bill) | Fairbanks | building 8 (honest bill) |
+|---|---|---|---|
+| m3r + 720 generated buildings, 750k steps (version 12, leaderboard 0.01133) | **0.010744** | **0.02832** | 0.01031 |
+| **m3r @ 750k (versions 11 and 13, leaderboard 0.01128)** | 0.010958 | 0.02938 | 0.01050 |
+| m3r @ 250k (version 10, leaderboard 0.01132) | 0.011044 | 0.02968 | 0.01032 |
+| m3r @ 500k | 0.011170 | 0.03033 | 0.01036 |
+| m4 @ 250k (leaderboard 0.01150) | 0.011109 | 0.02984 | 0.01019 |
+| m4 + 1M more steps | 0.011411 | 0.03101 | 0.01039 |
+| m4 + 1M more steps with rule-state inputs | 0.011727 | 0.03045 | 0.01021 |
+
+Everything trained past m3r got worse on buildings it had not seen, while building 8 said it got better.
+**HYPOTHESIS:** PPO overfits the seven shipped training buildings, and building 8 looks like them. The test, below: train on many generated buildings.
+Lesson for anyone tuning on the shipped buildings: keep a judge the leaderboard agrees with, or you will select the overfit checkpoint.
+
+Re-scoring the checkpoints already trained on this judge changed the pick: m3r at 750k is best on both bills (shipped bill 0.010709 against 0.010841 for 250k, better in all five climates), while building 8 ranks it last of the three m3r checkpoints. Version 11 ships it.
+The zone-target run's checkpoints, also re-scored: 0.011195 / 0.011258 / 0.012095 at 3.0M / 4.0M / 5.0M; its best on building 8 (4.0M) is not its best on unseen buildings.
+
+**The test of the hypothesis: train on more buildings.** Three runs from m3r @ 250k, same seed, same settings; only the training pool differs (held-out generated, honest bill):
+
+| training pool | 250k | 500k | 750k | 1M |
+|---|---|---|---|---|
+| the seven shipped buildings only | 0.011117 | | | |
+| plus 200 generated | 0.011009 | | | |
+| **plus 720 generated** | **0.010868** | 0.010859 | **0.010744** | 0.010870 |
+
+More buildings, better on unseen buildings, at every step count measured; most of the gain is Fairbanks (0.03018 / 0.02940 / 0.02880 at 250k).
+The 720-building run kept improving to 750k, where every run on the shipped buildings alone had started to get worse. One seed; it too turned at 1M.
+On the shipped bill (the leaderboard's) its 750k checkpoint scores 0.010639 against 0.010709 for version 11's. Version 12 shipped it and scored 0.01133 on the leaderboard against version 11's 0.01128.
+So the judge ranks checkpoints 0.0002 or more apart the way the leaderboard does (m3r over m4, 750k over 250k), but a gap of 0.00007 is below what 20 held-out buildings resolve. Version 13 goes back to version 11's weights.
+
+**A learning-rate schedule that does not turn.** Every run above peaks somewhere between 250k and 750k steps and then gets worse.
+B1 starts from m3r @ 250k on the 720-building pool with two changes: the learning rate falls linearly to zero over the run, and each update collects 2,048 steps per worker instead of 512, so a step averages over more scenarios.
+
+| B1 checkpoint | 258k | 504k | 762k | 1.01M | 1.25M | 1.51M | 1.76M |
+|---|---|---|---|---|---|---|---|
+| held-out generated (honest bill) | 0.011027 | 0.010997 | 0.010956 | **0.010939** | 0.011004 | 0.010979 | 0.010973 |
+
+It improved at every checkpoint to 1M, the first run that did not turn. Then it went flat: 1M to 2M (a warm restart at half the learning rate) stays within 0.00007.
+All of it sits within 0.00002 of version 11's 0.010958, inside checkpoint-to-checkpoint noise (about 0.0002), so the schedule removes the drift without adding a gain.
+Its training reward kept improving to 2M; the unseen buildings did not. More steps learn the training buildings better and stop transferring.
+B1 at 1M and at 2M are on the leaderboard as versions 14 and 15 (scores pending when this was written); versions 16-18 ship version 11's weights until they are in.
+
+**More buildings, but not without limit.** 2,700 generated buildings did not beat 720: 0.010806 / 0.011002 / 0.010952 / 0.011047 at 250k / 500k / 750k / 1M.
+
+**A bigger judge.** 20 buildings cannot resolve 0.00007, so the judge now has 60: the 20 plus 40 more generated buildings (8 per board climate), each checked to build in the simulator and never in any training pool or rule tuning.
+The extra 40 are milder on average, so the 60-building numbers are lower than the 20-building ones; compare them only with each other.
+
+| checkpoint (60 held-out generated buildings, honest bill) | score |
+|---|---|
+| B1 at 761k, 1.01M, 1.25M and 1.51M, actions averaged at every step | **0.008574** |
+| B1 at 1.01M (version 14) | 0.008601 |
+| **m3r @ 750k (version 11, these weights)** | 0.008607 |
+| m3r @ 250k (version 10) | 0.008634 |
+| T0: m3r @ 250k + 135k / 258k / 381k steps (2,048 steps per update, decaying learning rate; the control for the runs in section 6) | 0.008676 / 0.008660 / 0.008686 |
+| T1: the same with PPO's clip at 0.1 instead of 0.2 | 0.008654 / 0.008665 / 0.008659 |
+
+All of these sit within 0.00011 of each other. Averaging four B1 checkpoints gains 0.00003 over the best single one, and halving the clip changes nothing.
+On 60 buildings the residual is at a plateau: what is left must come from new information or new levers (section 6), not from more steps of the same recipe.
+That plateau belongs to this recipe (d64, 720 buildings, 6 workers per update). Section 4f moves it with a wider net, more buildings and more scenarios per update.
+
+**Lesson: hash your training pool.** For a day, the same command with the same seed gave different results on two machines.
+The scoring was identical (m3r @ 250k: 0.011044 on both). The pool was not: the generated-building list is drawn from a manifest, one machine had 1,000 generated buildings and the other 3,000, so "the same 720" shared only 175 buildings.
+Every run on the second machine had trained on a different pool. Print a checksum of the training list at the start of every run.
+
+## 4e. Give the RL the night: it learned to store heat
+
+Everything above is a residual that may act only in the rule's working hours. The night and the decision to switch units on or off belong to the rule.
+FA1 removes that gate: the network acts at every hour and its switch votes override the rule's (full authority, the rule is only the starting policy).
+Same start, same 720 generated buildings and same recipe as B1 (section 4d), so B1 is its control.
+
+What it did with the night, by hour of a weekday on held-out building 8 (its 1M checkpoint, honest bill):
+-----
+L = C['lever_hours']; runs = [('rule_m3r_ramp_cmagen_seed1', 'rule alone', 'tab:orange'), ('m3r_ramp_cmagen_seed1', 'version 11 (gated residual)', 'tab:green'), ('fa1_full_b1recipe', 'FA1: full authority, 1M steps', 'tab:purple')]
+fig, axs = plt.subplots(2, 3, figsize=(15, 6.4), sharex=True)
+for row, clim in enumerate(['fairbanks_8', 'atlanta_1']):
+    for ax, key, lab in zip(axs[row], ['hws_c', 'gas', 'fans_on'], ['hot-water temperature (C)', 'gas per 5-min step', 'share of air handlers on']):
+        for tag, name, col in runs:
+            ax.plot(range(24), L[f'{tag}|{clim}'][key], label=name, color=col, lw=2 if tag.startswith('fa1') else 1.3)
+        ax.set_title(f'{clim}: {lab}', fontsize=10); ax.grid(alpha=.3); ax.set_xticks(range(0, 24, 3))
+        ax.axvspan(19, 24, color='0.92', zorder=0); ax.axvspan(0, 4, color='0.92', zorder=0)
+for ax in axs[1]: ax.set_xlabel("hour of day (grey: the rule's off-hours)")
+axs[0][0].legend(fontsize=8); plt.tight_layout(); plt.show()
+f = L['fa1_full_b1recipe|fairbanks_8']; v = L['m3r_ramp_cmagen_seed1|fairbanks_8']; r = L['rule_m3r_ramp_cmagen_seed1|fairbanks_8']
+print(f"fairbanks_8, 19:00 gas per step: rule {r['gas'][19]:.3f}, v11 {v['gas'][19]:.3f}, FA1 {f['gas'][19]:.3f}  |  05:00: rule {r['gas'][5]:.3f}, v11 {v['gas'][5]:.3f}, FA1 {f['gas'][5]:.3f}")
+print(f"overnight hot water (00-03 h mean): rule {np.mean(r['hws_c'][:4]):.1f} C, FA1 {np.mean(f['hws_c'][:4]):.1f} C")
+-----
+#MD Reading it:
+
+- **It found thermal storage.** At 19:00, when the rule shuts down, FA1 keeps burning gas (Fairbanks 0.078 per step against 0.015) and keeps the hot-water tank at 59-66 C through the evening and 53-56 C until the warm-up, where the rule lets it fall to 37-42 C.
+  The 05:00 warm-up then needs less gas: 0.607 per step against 0.665 for version 11 and 0.724 for the rule. Nobody told it the tank stores heat.
+- **It left the fans alone.** The share of air handlers running is the same as the rule's in every hour; the warm-up still starts when the rule starts it.
+- **No net gain yet.** Fairbanks 0.02510 against version 11's 0.02511: the evening gas and the tank's night losses cancel the warm-up saving.
+  On the 60 held-out buildings it is 0.008725 / 0.008739 / 0.008701 at 250k / 500k / 750k against B1's 0.008601 at 1M.
+- This is on the honest bill (section 4b), so the stored heat is physics, not the billing bug.
+- FA1 trained on to 10M steps: its best on the 60 buildings is 0.008545 at 9.5M, better than version 11 (0.008607) but behind the gated long runs of section 4f.
+  A full-authority twin of the long run (L2) scored 0.008651 at 1M against 0.008581 for its gated twin (L1) and was stopped. The stored heat is real; it has not paid yet.
+
+## 4f. Long runs: where the board gain came from
+
+The gated residual of version 11 (d64, 720 generated buildings, 6 workers per update) sat at a plateau on the 60 buildings (section 4d).
+Three changes moved it, one after the other, each run starting from the previous run's weights:
+-----
+LIN = [('m1c: off-hours rule\n5.0M (v3-9)', 0.02, 0.75), ('zone-target head\n4.0M', 0.19, 0.75), ('m3r: ramp rule\n250k / 750k (v10, v11)', 0.37, 0.75),
+       ('B1: 720 buildings,\nlr decay (v14, v15)', 0.37, 0.25), ('W1: d128\n2M', 0.55, 0.75), ('L1: 2,700 buildings\n1.23M', 0.69, 0.75),
+       ('L1W12: 12 workers\n3.0M (v23)', 0.84, 0.75), ('S2: second seed\n8M (v24), 10M (v25)', 0.84, 0.25)]
+fig, ax = plt.subplots(figsize=(15, 2.8)); ax.axis('off'); ax.set_xlim(-0.04, 0.95); ax.set_ylim(0, 1)
+pos = {}
+for t, x, y in LIN:
+    ax.text(x, y, t, ha='center', va='center', fontsize=8.5, bbox=dict(boxstyle='round,pad=0.4', fc='#e6f4ea' if 'v2' in t else '#e8f0fe', ec='0.4')); pos[t] = (x, y)
+for a, b in [(0, 1), (1, 2), (2, 4), (4, 5), (5, 6), (6, 7), (2, 3)]:
+    sh = 16 if LIN[a][1] == LIN[b][1] else 50          # vertical arrows: the boxes are closer
+    ax.annotate('', xy=pos[LIN[b][0]], xytext=pos[LIN[a][0]], arrowprops=dict(arrowstyle='->', lw=1.2, shrinkA=sh, shrinkB=sh))
+ax.set_title("where the shipped weights come from: each run starts from the previous run's weights (green: shipped in versions 23 and 24)"); plt.show()
+
+S = C['sel60']
+fig, axs = plt.subplots(1, 2, figsize=(14, 4.4))
+for run, lab, col in [('b1_batch2048_pool720_m3rinit', 'B1: d64, 720 buildings, 6 workers', 'tab:gray'), ('fa1_full_b1recipe', 'FA1: full authority, B1 recipe', 'tab:purple'),
+                      ('w1_d128_lr2e4_pool720_m3rinit', 'W1: d128, 720 buildings', 'tab:olive'), ('l1w12_gated_d128_pool2700', 'L1W12: d128, 2,700 buildings, 12 workers', 'tab:blue'),
+                      ('m2_gated_from_l1w12', 'S2: L1W12 @ 3.0M, second seed, 6 workers', 'tab:green')]:
+    r = S.get(run, [])
+    if r:
+        axs[0].plot([x['steps'] / 1e6 for x in r], [x['mean'] for x in r], 'o-', ms=3, label=lab, color=col)
+axs[0].axhline(0.008607, color='tab:orange', ls='--', lw=1, label='version 11 (board 0.01128)')
+axs[0].set_xlabel('steps in that run (millions)'); axs[0].set_ylabel('60 held-out generated buildings, honest bill')
+axs[0].set_title('every checkpoint on the 60-building judge (lower is better)'); axs[0].set_ylim(top=0.00895); axs[0].legend(fontsize=8, ncol=2, loc='upper right'); axs[0].grid(alpha=.3)
+J = C['judge_board']
+axs[1].plot([r['judge'] for r in J], [r['board'] for r in J], 'o', ms=7)
+for r in J:
+    axs[1].annotate(r['what'], (r['judge'], r['board']), fontsize=8, xytext=(5, -3), textcoords='offset points')
+axs[1].set_xlabel('60 held-out generated buildings, honest bill'); axs[1].set_ylabel('public leaderboard')
+axs[1].set_title('does the judge predict the board?'); axs[1].grid(alpha=.3)
+plt.tight_layout(); plt.show()
+-----
+#MD Reading it:
+
+- **A wider net stopped the drift.** W1 (d128, 170k parameters) against C2 (d64), same recipe, 2M steps: W1 stayed flat (best 0.008625 at 2M) while C2 drifted up to 0.008702 after 1.5M.
+  That misses the 0.0002 bar, but it is the first run that neither drifted nor peaked early, so every long run since uses d128.
+- **More buildings and more scenarios per update moved the plateau.** L1 starts from W1's weights, trains on 2,700 generated buildings and decays the learning rate over 20M steps: 0.008581 at 1M.
+  Restarted with 12 rollout workers instead of 6, so each update averages over 12 scenarios (L1W12): 0.008505 / 0.008491 / 0.008468 at 1M / 2M / 3M.
+  Its 3.0M checkpoint scored **0.01107** on the board (version 23), our best by 0.0002. It keeps going: 0.008431 at 6M and 0.008400 at 7M.
+- **A second seed went further.** S2 starts from L1W12 @ 3.0M with 6 workers and seed 2. It sat between 0.008453 and 0.008505 to 6M, then fell to 0.008412 at 7M, 0.008403 at 8M (version 24), 0.008345 at 9M and 0.008321 at 10M (version 25), as its learning rate decayed to zero.
+- **The judge agrees with the board** (right plot): five versions, the same order on both. The 0.00014 the judge gained from version 11 to version 23 became 0.00021 on the board.
+- Averaging the actions of L1W12 @ 5M and S2 @ 4M scored 0.008460, between the two alone (0.008451, 0.008484): no ensemble gain.
+- Fairbanks is still the biggest single cost: 20% of the 60 buildings and 43% of the loss; three fairbanks_1 buildings alone carry 29%.
+- Training speed: the simulator is 97% of a training step, so a GPU cannot speed this up; 12 workers run about 55-69 steps per second in total and 6 workers about 115.
+
+## 5. What failed (measured, held-out building 8 unless stated)
+
+| attempt | result | why, as far as we know |
+|---|---|---|
+| RL on a CMA-tuned PID (organisers' pid_water) | 0.03184 held-out, board 0.03414 | the base was far worse than per-zone PI; a residual cannot move far from a bad base |
+| RL on a CMA-tuned version of the zt rule | 0.01196 at 500k, then worse every checkpoint to 0.01275 at 1.25M | stopped; the tuned base starts better (0.01187) but the RL on top never beat it |
+| hold each correction for an hour (decide once per hour) | 0.01265-0.01345, worse than every-step | the gain is in reacting fast, not in fewer decisions |
+| paired reward (minus a zt shadow run) + low noise + 1 h switch latch, on plain zt (no off-hours rule) | 0.01298-0.01307 from 750k to 1.5M, flat | a small gain over zt (0.01358) at 2x simulation cost; the off-hours rule as base does far better |
+| cut exploration noise to a quarter without lowering the learning rate | clip fraction 0.19-0.34 after 5 updates; stopped | the same mean shift is a 4x bigger probability ratio; lr must fall with the noise |
+| stopping at the 1M dip | would have kept 0.01203 instead of 0.01065 | the held-out curve bounces by about +-0.0005 between checkpoints |
+| training seed 0 on past its best (3.0M -> 6.75M) | 0.01065 -> 0.0110-0.0115 | **HYPOTHESIS:** overfitting the 25 training scenarios; exploration noise keeps falling (entropy 15.6 -> 8.4) |
+| trusting the mean score | seed 1 at 3.0M: 0.198 mean, 0.96 in Fairbanks alone | a cold-climate failure for three checkpoints, then recovered; screen every checkpoint's worst climate |
+| a single 5-minute switch vote | about 1/100 of the reward noise | on/off switches are barely learnable with per-step Gaussian votes |
+| training seed 1 on past 5.0M | 0.01040 at 5.0M, 0.01090 at 5.25M, 0.01111 at 5.5M | the same overtraining pattern as seed 0, one seed later; keep the best checkpoint, not the last |
+| averaging seed 1's weights over 4.0M-5.0M | 0.01054 vs 0.01040 for the 5.0M checkpoint alone | no gain; the snapshots are not in one flat basin |
+| residual active in every hour, not only zt's PI hours | 0.01079, 0.01073, 0.01078 at 250k / 500k / 750k from the 5.0M weights | flat and worse; outside the PI hours the off-hours rule is already near its floor |
+| residual on the CMA-tuned rule, from the 5.0M weights | 0.01126 at 250k | worse so far; the weights learned corrections for the untuned rule |
+| bigger nets on Kaggle CPU (d128x3, d256x3, d512x3; this net is d64x2) | best 0.01229, 0.01237, 0.01340 by 0.75-1.25M; d256x3 then rose to 0.01426 | all worse than d64x2 at the same steps; stopped |
+| a 30-point grid over the rule's own constants (pre-start hours, heat damper, water max) | best point +0.00007 vs the shipped constants on building 8 | null; the shipped rule constants stay |
+| lower exploration noise with a matching learning rate, from the 5.0M weights | 0.01038, 0.01042, 0.01044 at 250k / 500k / 1M vs 0.01040 | null; closed |
+| adding 1,000 generated buildings to the training pool, from the 5.0M weights (honest bill) | 0.01079 at 250k, the same as the start | null at the first check; stopped to free the cores for the zone-target run |
+| zone-target head on the untuned rule, from the 5.0M weights (honest bill) | 0.01090, 0.01094 at 250k / 500k vs 0.01079 | flat; its Fairbanks gain at 250k (0.02613) was gone by 500k (0.02642). The same head on the tuned rule works better (section 4c) |
+| the RL's gain taken at face value | 39% of it was the tank-billing bug | section 4b; we now train and compare on the honest bill |
+| zone-target head trained to 5M (honest bill) | best 3-checkpoint average 0.01080 vs 0.01079 for 5.0M; 0.01151 at 2.75M | a Fairbanks gain, no gain on the mean; section 4c |
+| cold-weighted generated buildings (20 cold to 2 others), from 5.0M, shipped bill | 0.01057, 0.01094 at 250k / 500k vs 0.01040 | worse even on the bill it trained on; stopped |
+| the rule's warm-up start as tuned constants (CMA-ES on 17 training scenarios), plus the ramp | rule alone on building 8: 0.01063 vs 0.01077; the residual trained on it (m4) lost on the held-out generated buildings (0.011109 vs 0.011044) and on the leaderboard (0.01150 vs 0.01132) | the tuned start helps building 8 and not unseen buildings; the shipped weights stay on the untuned start |
+| **learned on/off switches** (Bernoulli outputs for each air handler and the pump, from the zone-target run's 4.0M) | 0.01079 at 250k, then Fairbanks 0.02604 -> 0.07143 -> **0.56009** at 750k | it learned to switch heating off in the deep cold; the other four climates unchanged; stopped |
+| graph attention across one air handler's zones (Kaggle, from scratch, shipped bill) | 0.01313, 0.01375, 0.01398, 0.01398, 0.01773 at 0.25-1.25M | no better than the plain net at the same steps; stopped |
+| rule: switch an air handler off while all its zones are in band (IDLE_U 0.02-0.2) | 0.01109 -> 0.01109-0.01134 (building 8), 0.00767 -> 0.00767-0.00796 (building 7) | null or worse |
+| rule: heat with the reheat valve first, air second (REHEAT_FULL_AT, HEAT_SEQUENCE_SPLIT, hot water at maximum in the deep cold) | best -0.00008 / -0.00002; the strict sequence +0.00049 on building 7 | null |
+| rule: open Monday's warm-up 1-3 h earlier (Monday costs 1.2-2.5x a Tuesday-Friday day) | -0.00006 / +0.00007 at 1 h, worse at 2-3 h | null: the Monday cost is the weekend soak, an earlier start only moves the gas |
+| rule: a pre-start ramp that also raises the target in zones that look like they cool | +0.00083 / +0.00085 at 1 K/h | worse; the smoothed PI sign reads many winter zones as cooling. Reverted |
+| rule: the pre-start ramp only where it heats (skip zones whose PI mostly cools, or above 12 / 18 C outside) | -0.00020 to -0.00034 (building 8), -0.00014 to -0.00022 (building 7) vs -0.00032 / -0.00033 for the plain ramp | removes the Phoenix/Singapore cost but loses part of the cold gain (Denver on building 7); reverted |
+| the residual retrained on the ramp rule, from the zone-target run's 4.0M (1M steps planned) | 0.01032, 0.01036, 0.01050 at 250k / 500k / 750k vs 0.01062 at the start | keeps the rule's gain (-0.00030) and adds nothing; drifting up, stopped at 750k. Its 250k checkpoint was version 10's weights (leaderboard 0.01132); on the held-out generated buildings its 750k checkpoint is better, and version 11 ships that (section 4d) |
+| **per-zone credit**: each zone head credited with its own comfort term plus the shared energy cost, a critic per zone (from 4.0M) | 0.01071, 0.01072, 0.01067 at 250k / 500k / 750k vs 0.01062 | null; comfort is zero on most steps and the energy, which cannot be split per zone, dominates |
+| learned on/off switches with each flip held for an hour, flip rate as in the 5-minute run | reward per step -0.10 to -0.14 in the first updates (normal -0.006) | a 5% flip rate held for an hour keeps the air handlers off for long stretches; restarted with a 0.4% rate |
+| headroom: the zone-target schedule fitted by CMA-ES directly on one 7-day window (Denver, Singapore) | 0.00466 vs the RL's 0.00475; 0.00607 vs 0.00592 | the RL already reaches what the target lever can do; more training on that lever will not help |
+| learned on/off switches held for an hour at a 0.4% flip rate (from the zone-target run's 4.0M, 1.75M steps) | 0.01067, 0.01065, 0.01060, 0.01047, 0.01070, 0.01056, 0.01058 at 250k-1.75M vs 0.01062 | null. Not a clean test: no control run, and it trained on the older rule |
+| outside-air and zone temperature history as inputs (change over 1 h / 3 h / 24 h, 24 h outside mean; from 4.0M) | 0.01082, 0.01053, 0.01059 at 250k / 500k / 750k vs 0.01062 | null; the extra information has no lever to act on (section 6, where the cost sits) |
+| a per-day schedule head: pick the day's pre-start, ramp, PI gain or evening stop from a menu of 11 (upper bound: best variant per day, after the fact) | days cut at midnight: -0.00013 (building 8), -0.00007 (building 7) vs the best fixed variant per climate | below the 0.0005 bar, not built. A first version cut the days at 06:00 (each block held a morning plus the next day's warm-up) and said -0.00060; that was wrong |
+| a softer PI loop (KP and KI halved) or a shorter pre-start (1.5 h) under the rule | -0.00015 on building 8 but +0.00012 on building 7; +0.00006 / -0.00010 | the sign flips between buildings; no rule change passes |
+| **warm-up levers**: the RL picks, each evening, the next warm-up's start (+-2 h), a damper cap before arrival and an off-hours floor temperature (5-16 C), from the rule-state run | held-out generated 0.011781 / **0.013193** at 250k / 500k vs its control 0.011856 / 0.011425 | worse in every climate by 500k; at 250k it capped the damper at 0.24 during Phoenix pre-cooling, and in Fairbanks it was switching the floor and the cap off |
+| rule-state inputs (the PI's target, integral and mode, as the net sees them) | building 8 0.01021 vs 0.01039 for its control (ahead on 2 of 3 seeds); held-out generated **0.011727 vs 0.011411** | better on building 8, worse on unseen buildings (section 4d) |
+| a Fairbanks specialist (trained only on cold scenarios) | Fairbanks 0.02399-0.02422 vs 0.02388-0.02401 for the general net | no better than the general net in its own climate |
+| **full authority**: the residual acts at every hour, at scale 1.0 (it can reach any continuous command) and its votes override every switch; the rule is only the starting policy | held-out generated 0.011175 at 250k vs 0.010868 for the gated residual | worse; this is "pure RL with an imitation start", and the rule's working-hours gate helps it |
+| letting the zone target go 2 K outside the comfort band (with and without the working-hours gate) | 0.011051 (all hours), 0.011038-0.011315 (gated, 250k-1M) vs 0.010868 | no gain beyond noise; the band clip stays |
+| a PPO recipe change (advantages normalised over the whole batch, separate actor and critic clips, linear learning-rate decay) | 0.01020, 0.01040, 0.01036 at 250k / 500k / 1M vs its control 0.01044, 0.01022, 0.01042 | null |
+| **a critic that sees the weather coming** (CF1): the critic reads the outside temperature 1, 3 and 6 h ahead, the actor does not; from m3r @ 250k, T0's recipe | 0.008677 / 0.008698 / 0.008711 / 0.008703 at 135k / 258k / 381k / 504k vs T0 0.008676 / 0.008660 / 0.008686 (60 held-out buildings) | null, slightly worse; better credit for the 02:00 actions did not change what the actor does with them |
+| **history inputs on the current rule** (HM1): zone and outside temperature change over 1 h / 3 h / 24 h, 24 h outside mean; from m3r @ 250k, T0's recipe | 0.008673 / 0.008686 / 0.008692 / 0.008682 at 135k-504k vs T0 0.008676 / 0.008660 / 0.008686 | null, the same as on the older rule (row above) |
+| PPO clip 0.1 instead of 0.2 (T1, 60 held-out buildings) | 0.008654 / 0.008665 / 0.008659 at 135k / 258k / 381k vs its control 0.008676 / 0.008660 / 0.008686 | null |
+| averaging four checkpoints' actions at every step (B1 761k-1.51M, evaluation only) | 0.008574 vs 0.008601 for B1 at 1.01M (60 held-out buildings) | 0.00003, inside noise; not shipped |
+| 2,700 generated buildings instead of 720 | 0.010806 / 0.011002 / 0.010952 / 0.011047 at 250k-1M vs 0.010868 / 0.010859 / 0.010744 / 0.010870 | no better with d64 and 6 workers; with d128 and 12 workers per update the same 2,700 buildings carry the long runs (section 4f) |
+| full authority on the long-run recipe (L2: L1 with every hour and every switch given to the RL) | 0.008651 at 1M vs 0.008581 for L1 (60 held-out buildings) | worse, as at 250k (section 4e); stopped |
+| averaging two runs' actions at every step (L1W12 @ 5M + S2 @ 4M, evaluation only) | 0.008460 vs 0.008451 / 0.008484 alone | between the two; no ensemble gain |
+| residual PPO on the public Apex v8 policy as the base, from the version 32 weights with the output heads set to zero so step 0 equals Apex v8 (Kaggle CPU, round 2 simulator, 60 held-out generated buildings, shipped bill) | 0.007359 at 720,896 steps and 0.007257 at 253,952 steps vs Apex v8 alone 0.007161 | null, worse than the base at both checkpoints and worse with more training: every climate was worse at 720,896 steps (atlanta 0.004213 vs 0.00413, denver 0.006538 vs 0.00632, fairbanks 0.016698 vs 0.01614, phoenix 0.004191 vs 0.00409, singapore 0.005155 vs 0.00512). **HYPOTHESIS:** the residual drifted away from the base instead of learning (reward mean between -0.005 and -0.021, no trend) |
+| the same residual with the paired reward (step reward minus Apex v8 alone on the same scenario, so staying at Apex v8 earns 0) | run 1, 401,408 steps: the mean paired reward was negative at all 49 updates (first update -0.0043, last -0.0041). Run 2, lower exploration noise and a smaller residual, 352,256 steps: above 0 at only 2 of 43 updates (largest +0.00002, smallest -0.00032) | null; run 2 stays closer to Apex v8 but never gains on it. Closed unless a new input is added |
+
+Not a failure, a check: is the RL overfitting the training buildings? On building 7, **which these weights trained on**, they score 0.00726 (-12.4% vs the rule); on building 8, which they never saw, -16.9%. The unseen building gains at least as much as a training building, so we see no overfitting to the training set.
+The true second fold is a separate run with building 7 held out (seed 0, stopped at 2.0M steps): 0.00758 vs the rule's 0.00828, **-8.6%** (section 4, right plot). (Versions 3 and 4 of this notebook called the 0.00726 a held-out result; it is not.)
+On training building 1 (Fairbanks, Atlanta, Denver, Phoenix, Singapore; 7 days) the 5.0M weights score 0.01411 vs 0.01609 for the rule.
+
+We do **not** use the simulator bugs reported on the forum on purpose (the hot-water tank billed at its setpoint, PR #2; the area-weighted return-air temperature, discussion 753804).
+The RL found part of the first one by itself (section 4b); every run since is trained and compared on an honest bill. Whether it picks up part of the second one through the dampers is not measured.
+
+## 6. Where next (all on the honest bill)
+
+| run | what it is | state (2026-11-06) |
+|---|---|---|
+| L1W12 | gated residual, d128, 2,700 generated buildings, 12 workers, learning rate falling to zero at 18.8M steps | 7.0M 0.008400, 12.0M 0.008342 (its best), 13.0M 0.008349 on the 60 buildings; stopped |
+| S2 | L1W12 @ 3.0M with a second seed, 6 workers, to 10M | 10.0M: 0.008321 (version 25); done |
+| S3 | S2 @ 10M, 10M more steps with seed 3 and half the starting learning rate (4e-5), towards 20M in total | 1M 0.008325, 2M 0.008280 (version 26), 3M 0.008295, 4M 0.008286, 5M 0.008147, 6M 0.008109, 7M 0.008135, 8M 0.008096 (version 27), 9M 0.008097, 10.0M 0.008103 (version 28); done |
+| FA-long | S3 @ 8M, the residual acting at every hour (section 4e's full authority on the long-run recipe) | 4M 0.008059, 5M 0.008052 (version 29, board 0.01053), 6M 0.008046; training on |
+| rule-free | FA-long @ 3M with the off-hours margin switched off (the RL alone decides when the building runs) | 1M 0.008018 (version 30, board 0.01067), 2M 0.008024; worse on the board, being diagnosed |
+| retune the rule on generated buildings | CMA-ES over the rule's constants on generated instead of shipped scenarios | not started |
+
+A checkpoint ships when it beats the shipped one on the 60 buildings; the leaderboard is the final check.
+
+**Where the cost sits** (version 10's family, building 8, by hour): the weekday hours 01:00-08:00 (the warm-up plus the first occupied hour) are 61% of Fairbanks and 73% of Atlanta; 19:00-01:00 and weekends cost almost nothing.
+In Fairbanks two thirds of the cost is carbon from gas; boiler losses are 0.3-0.5%; at least 30% outside air is forced by the air handlers (recirculation is capped at 0.7).
+The learned warm-up levers did not cut it (section 5), so the warm-up is where a new input or lever has to work.
+
+New inputs did not help on the short recipe: a critic that sees the weather coming and history inputs both stayed within 0.00004 of their control (section 5).
+What moved the 60 buildings was scale: a wider net, more buildings and more scenarios per update (section 4f).
+
+## 6b. Compared with the public Apex v8 policy (round 2 simulator)
+
+After the 2026-11-18 simulator patch we scored a public policy, Apex v8, on the same 60 held-out generated buildings.
+It ran on Kaggle CPU with the round 2 files, the shipped bill and 2,016 steps (6.1 hours).
+Lower is better:
+
+| policy | 60 generated buildings | atlanta | denver | fairbanks | phoenix | singapore |
+|---|---:|---:|---:|---:|---:|---:|
+| Apex v8 | **0.007161** | 0.00413 | 0.00632 | 0.01614 | 0.00409 | 0.00512 |
+| our residual RL (the shipped weights) | 0.008147 | 0.00480 | 0.00869 | 0.01714 | 0.00472 | 0.00539 |
+| our hand rule, the base under the RL | 0.008815 | | | | | |
+
+Apex v8 is better than our RL in all five climates.
+We then tried to train our residual on top of Apex v8 (section 5, last two rows).
+Both runs failed to beat Apex v8 alone: 0.007359 and 0.007257 against 0.007161 in the first, and a paired reward that was positive at 2 of 43 updates in the second.
+**HYPOTHESIS:** on this simulator the base policy, not the residual, is where our score is lost. We have not tested it beyond these runs.
+
+## 7. Credits
+
+- **malyshevdanil**: the per-zone PI controller (zt) that is the base rule ([notebook](https://www.kaggle.com/code/malyshevdanil/smart-buildings-probe-zt-best), Apache-2.0).
+- The organisers: the simulator, the `PIDWaterResetPolicy` baseline (Apache-2.0) and the evaluation gateway.
+
+## 8. Progression by date
+
+Dates are the dates of the commit that shipped each version, so a board score read later carries the earlier date.
+Version 31 is not listed: no score for it exists in our records.
+Round 1 scores are from the old simulator and do not compare with round 2.
+
+| date | version | weights | board | what changed |
+|---|---|---|---:|---|
+| 2026-10-28 | 1 | seed 0 at 3.0M steps | 0.01224 | the first residual PPO on the public per-zone PI rule |
+| 2026-10-29 | 2 | seed 1 at 4.75M steps | 0.01216 | a second seed |
+| 2026-10-29 | 3 | seed 1 at 5.0M steps | 0.01199 | the best checkpoint of the first stage (versions 3 to 9 ship it) |
+| 2026-10-31 | 10 | m3r at 250k steps | 0.01132 | the zone-target head and the pre-start ramp rule, trained on the honest bill |
+| 2026-10-31 | 11 | m3r at 750k steps | 0.01128 | the checkpoint picked on 20 held-out generated buildings, not on building 8 |
+| 2026-10-31 | 12 | m3r retrained on 720 generated buildings | 0.01133 | no better; version 13 ships version 11's weights again |
+| by 2026-11-04 | 23 | L1W12 at 3.0M steps | 0.01107 | a wider net, 2,700 generated buildings, 12 workers per update |
+| 2026-11-04 | 24, 25 | S2 at 8.0M and 10.0M steps | 0.01086, 0.01078 | a second seed on the long run |
+| 2026-11-04 | 26 | S3 at 2.0M steps | 0.01070 | a third seed at half the learning rate |
+| 2026-11-05 | 27, 28 | S3 at 8.0M and 10.0M steps | 0.01067, 0.01069 | the same run, later |
+| 2026-11-06 | 29 | FA-long at 5.0M steps | 0.01053 | the residual acts at every hour |
+| 2026-11-06 | 30 | rule-free at 1.0M steps | 0.01067 | the off-hours rule switched off: better on the 60 buildings, worse on the board |
+| 2026-11-07 | 32 | FA-long at 7.0M steps | 0.01053 | a later checkpoint of the version 29 run; level with version 29 (selection60, shipped bill: 0.007405) |
+| 2026-11-24 | 33 | the same weights as version 32 | 0.01109 (round 2) | the round 2 files and simulator; the first score on the new board |
+
+If this helped you - fork it, reuse the weights, take the failures table and skip those runs - a vote on the notebook or [the dataset](https://www.kaggle.com/datasets/alexchilton/smart-buildings-residual-rl) keeps it going. Thanks!
+
+## The submission
+
+The cell below serves the policy to the competition's gateway. With the dataset's weights it reproduces the training environment's
+scores to within 1e-8 (checked offline on 1,500 steps of each held-out climate).
+-----
+torch.set_num_threads(1)
+from smart_buildings.baselines.pid_plus import PIDWaterResetPolicy
+from smart_buildings.evaluate import validate_action
+from kaggle_evaluation import smart_buildings_inference_server as sbis
+from skynet.policy import SkynetPolicy
+
+
+class SubmissionPolicy(sbis.Policy):
+    def __init__(self, building_meta_data, action_spec):
+        super().__init__(building_meta_data, action_spec)
+        self.p = SkynetPolicy(building_meta_data, action_spec, NET, PARAMS, SCALE, PIDWaterResetPolicy, validate_action, LATCH)
+
+    def get_action(self, obs):
+        return self.p.get_action(obs)
+
+
+sbis.SmartBuildingsInferenceServer(SubmissionPolicy).run(competition_data_folder=str(DATA_ROOT))

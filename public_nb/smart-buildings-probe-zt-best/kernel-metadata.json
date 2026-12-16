@@ -1,0 +1,21 @@
+{
+  "id": "malyshevdanil/smart-buildings-probe-zt-best",
+  "id_no": 139223695,
+  "title": "Smart Buildings Probe ZT Best",
+  "code_file": "smart-buildings-probe-zt-best.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:81b1e7c4b4f0f2a7e0a33943c95754b1b7af6b30d65221633a284b6b601cd84a",
+  "machine_shape": "None"
+}

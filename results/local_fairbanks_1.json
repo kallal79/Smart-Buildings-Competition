@@ -1,0 +1,9 @@
+{
+ "note": "building_train_1/fairbanks_1, 8640 steps, run locally 2026-11-30 (logs/round_a.log)",
+ "apexcrown": 0.042172,
+ "ctrly": 0.043302,
+ "coldstandby282": 0.045247,
+ "sizeaware": 0.046344,
+ "storage340": 0.046513,
+ "hotloop": 0.046626
+}

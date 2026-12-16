@@ -1,0 +1,520 @@
+#MD # Smart Buildings: HVAC physics, comfort vs energy and carbon, and a clean CPU evaluation harness
+
+The score in this competition is a mean cost per 5-minute step. Each step blends three charges: how far the occupied zones sit outside the comfort band, what the building pays for electricity and gas, and the carbon it emits. This notebook takes that number apart using only the code that ships in the competition data:
+
+1. the reward formula and its constants, read from a scenario's `config.gin`;
+2. the comfort term, linear up to 5 K outside the band and quadratic with no cap beyond that;
+3. the energy and carbon terms: hourly electricity prices and carbon, monthly gas prices, and what a unit of comfort is worth in plant power;
+4. a climate atlas of all 48 shipped weather strips;
+5. an evaluation harness that builds environments the way the Kaggle gateway does, checks the reward decomposition on every step and matches the shipped evaluator;
+6. four shipped reference controllers in a cold, a hot and a mild scenario, and where each one pays.
+
+There is no controller of my own in here, only the baselines in `smart_buildings/baselines/`. Everything runs on CPU; the simulator takes most of the roughly ten minutes.
+-----
+import contextlib
+import os
+import re
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+# The simulator compiles numba kernels with cache=True and matplotlib builds a font cache.
+# Both write next to their packages by default and /kaggle/input is read-only, so point them
+# at a writable folder before either is imported. The Kaggle gateway does the same.
+CACHE = Path(tempfile.gettempdir()) / "smart_buildings_cache"
+for var, sub in (("NUMBA_CACHE_DIR", "numba"), ("MPLCONFIGDIR", "matplotlib")):
+    (CACHE / sub).mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault(var, str(CACHE / sub))
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import matplotlib.dates as mdates
+from matplotlib.colors import LinearSegmentedColormap
+
+SEED = 42
+np.random.seed(SEED)
+
+DATA_CANDIDATES = [os.environ.get("SB_DATA_DIR", ""), "/kaggle/input/competitions/neurips-2026-smart-buildings",
+                   "/kaggle/input/neurips-2026-smart-buildings"]
+ROOT = next((Path(p).resolve() for p in DATA_CANDIDATES if p and (Path(p) / "smart_buildings" / "evaluate.py").is_file()), None)
+if ROOT is None:
+    raise FileNotFoundError("Attach the competition data: it holds smart_buildings/ and kaggle_evaluation/.")
+SB = ROOT / "smart_buildings"
+SCENARIOS_DIR = SB / "training_scenarios"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e6e4de", "#fcfcfb"
+BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
+plt.rcParams.update({
+    "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+    "figure.dpi": 110, "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "bold",
+    "axes.titlecolor": INK, "axes.labelcolor": INK_2, "axes.edgecolor": GRID,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "axes.axisbelow": True,
+    "grid.color": GRID, "grid.linewidth": 0.8, "xtick.color": INK_2, "ytick.color": INK_2,
+    "lines.linewidth": 2.0, "legend.frameon": False, "axes.unicode_minus": False,
+})
+t0 = time.perf_counter()
+from smart_buildings import evaluate
+from smart_buildings.smart_control.utils import conversion_utils
+
+print("data root:", ROOT)
+print(f"simulator imported in {time.perf_counter() - t0:.0f} s (numba compiles on the first import)")
+-----
+#MD ## 1. What the leaderboard measures
+
+The gateway's docstring (`kaggle_evaluation/gateway.py`) defines the metric, printed below. Each scenario contributes one row, its mean step reward, and the leaderboard is the mean absolute error of those rows against 0. A step reward is never above 0, so the score is the mean cost per step with every scenario weighted equally. Lower is better.
+
+The step reward itself comes from `SetpointEnergyCarbonRegretFunction`, and its weights and normalising constants live in each scenario's `config.gin`.
+-----
+gateway_src = (ROOT / "kaggle_evaluation" / "gateway.py").read_text(encoding="utf-8")
+scoring = re.search(r"Scoring\s*\n-+\s*\n(.*?)\n\s*\n", gateway_src, re.S).group(1)
+print(scoring)
+
+
+def gin_bindings(config: Path) -> dict:
+    """Top-level `name = value` lines of a config.gin. Numbers become floats, quoted text stays text."""
+    out = {}
+    for line in config.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"([A-Za-z_]\w*)\s*=\s*([^#]+?)\s*(#.*)?$", line)
+        if not m:
+            continue
+        value = m.group(2).strip()
+        try:
+            out[m.group(1)] = float(value)
+        except ValueError:
+            out[m.group(1)] = value.strip("'\"")
+        if m.group(3):
+            out[m.group(1) + "_comment"] = m.group(3).lstrip("# ")
+    return out
+
+
+DEMO = SCENARIOS_DIR / "building_train_8" / "fairbanks_8" / "config.gin"
+cfg = gin_bindings(DEMO)
+W_P, W_E, W_C = cfg["productivity_weight"], cfg["energy_cost_weight"], cfg["carbon_emission_weight"]
+W_SUM = W_P + W_E + W_C
+REF_K = cfg["productivity_deviation_ref"]
+STEP_S = cfg["time_step_sec"]
+SHOWN = ["productivity_weight", "energy_cost_weight", "carbon_emission_weight", "productivity_deviation_ref",
+         "max_productivity_personhour_usd", "min_productivity_personhour_usd", "time_step_sec",
+         "heating_setpoint_day", "cooling_setpoint_day", "heating_setpoint_night", "cooling_setpoint_night",
+         "morning_start_hour", "evening_start_hour", "work_occupancy"]
+print(f"\nreward constants in {DEMO.relative_to(ROOT).as_posix()}:")
+print(pd.Series({k: cfg[k] for k in SHOWN}).to_string())
+print(f"\nreward = ({W_P:g} * productivity_regret - {W_E:g} * energy - {W_C:g} * carbon) / {W_SUM:g}")
+
+rates = {}
+for config in sorted(SCENARIOS_DIR.glob("*/*/config.gin")):
+    c = gin_bindings(config)
+    rates[config.parent.parent.name] = {"max electricity kW": c["max_electricity_rate"] / 1000,
+                                        "max gas kW": c["max_natural_gas_rate"] / 1000,
+                                        "config comment": c.get("max_electricity_rate_comment", "")}
+print("\nenergy normalisers per building (identical across its scenarios):")
+print(pd.DataFrame(rates).T.to_string())
+-----
+#MD ## 2. The comfort term
+
+For every zone the simulator takes the distance between the zone air temperature and the current band (heating setpoint to cooling setpoint). It turns that deviation into a productivity shortfall: deviation / 5 K up to 5 K, then 1 + ((deviation - 5 K) / 5 K)^2, which keeps growing. Normalised by the building's maximum productivity, the comfort part of the reward is minus the occupancy-weighted mean shortfall:
+
+`productivity_regret = - sum(occupants_z * shortfall_z) / sum(occupants_z)`
+
+Two things follow. With nobody in the building the term is exactly 0 whatever the temperatures, so nights, weekends and holidays are charged for energy and carbon only. And because the curve has no cap, a few bad occupied hours in an extreme climate can outweigh days of small savings.
+
+The curve below is computed by the simulator's own method on the demo scenario's reward function, not by a copy of the formula.
+-----
+def load_env(config: Path):
+    """One scenario's environment, built the way kaggle_evaluation/gateway.py builds it."""
+    with contextlib.chdir(ROOT):  # paths inside config.gin are relative to the data root
+        env = evaluate.load_hybrid_environment(config)
+        env.metrics_path = None  # the per-episode metric dump would write into the read-only mount
+        env._occupancy_normalization_constant = 125.0  # the value the gateway and evaluate.py set
+        meta = evaluate.create_building_meta_data(env, config.parent)
+    return env, meta
+
+
+demo_env, demo_meta = load_env(DEMO)
+reward_fn = demo_env.reward_function
+LOW, HIGH = (float(t) for t in demo_meta["comfort_temp_window"])
+print(f"comfort band {LOW:g} to {HIGH:g} K, eco band {demo_meta['eco_temp_window']}")
+
+deviation = np.linspace(0.0, 12.0, 481)
+# Productivity of one occupant for one hour at HIGH + d, from the shipped method.
+productivity = np.array([reward_fn._get_zone_productivity_reward(LOW, HIGH, HIGH + d, 3600.0, 1.0) for d in deviation])
+shortfall = 1.0 - productivity / reward_fn._max_productivity_personhour_usd
+comfort_cost = W_P / W_SUM * shortfall  # per-step cost if every occupant sits d kelvin outside the band
+FULL_PLANT = (W_E + W_C) / W_SUM        # energy + carbon with the whole plant at its rated maximum
+
+expected = np.where(deviation <= REF_K, deviation / REF_K, 1 + ((deviation - REF_K) / REF_K) ** 2)
+print("max |shipped - formula| shortfall:", float(np.abs(shortfall - expected).max()))
+marks = [0.5, 1, 2, 5, 7.5, 10]
+print(pd.DataFrame({"deviation K": marks,
+                    "shortfall": np.interp(marks, deviation, shortfall),
+                    "comfort cost per step": np.interp(marks, deviation, comfort_cost)}).round(3).to_string(index=False))
+
+fig, ax = plt.subplots(figsize=(8.6, 4.4))
+ax.plot(deviation, comfort_cost, color=BLUE)
+ax.axhline(FULL_PLANT, color=INK_2, linewidth=1, linestyle="--")
+ax.text(0.2, FULL_PLANT + 0.04, f"energy + carbon with the whole plant at its rated maximum: {FULL_PLANT:.2f}", color=INK_2, fontsize=9)
+ax.axvline(REF_K, color=GRID, linewidth=1)
+for d in (1, 5, 10):
+    y = float(np.interp(d, deviation, comfort_cost))
+    ax.plot(d, y, "o", color=BLUE, markersize=8, markeredgecolor=SURFACE, markeredgewidth=2)
+    ax.annotate(f"{d} K: {y:.2f}", (d, y), xytext=(8, -14), textcoords="offset points", color=INK, fontsize=9)
+ax.text(REF_K + 0.15, 0.05, "linear | quadratic", color=INK_2, fontsize=9)
+ax.set_xlabel("deviation outside the comfort band (K), same for every occupant")
+ax.set_ylabel("comfort cost per step")
+ax.set_title("The comfort penalty grows without a cap past 5 K")
+ax.set_xlim(0, 12)
+ax.set_ylim(0, None)
+fig.tight_layout()
+plt.show()
+-----
+#MD ## 3. The energy and carbon terms
+
+Electricity has an hourly price that differs between working days and other days, plus an hourly carbon intensity. Gas has a monthly price and a fixed carbon content. Each term is divided by what the plant would cost, or emit, at its rated maximum in that same step, so both are 0 with everything off and 1 at the rated maximum. The rated maximum scales with the number of air handlers (the table in section 1).
+
+Below: prices and carbon per kWh, read from the shipped cost models by asking them to price 1 kW for one hour.
+-----
+elec, gas = reward_fn._electricity_energy_cost, reward_fn._natural_gas_energy_cost
+WORKDAY, OFFDAY = pd.Timestamp("2023-10-23"), pd.Timestamp("2023-10-22")  # a Monday and a Sunday
+assert conversion_utils.is_work_day(WORKDAY) and not conversion_utils.is_work_day(OFFDAY)
+
+
+def per_kwh(model, what: str, start: pd.Timestamp) -> float:
+    """Cost in USD (or carbon in kg) of drawing 1 kW for the hour that starts at `start`."""
+    return float(getattr(model, what)(start_time=start, end_time=start + pd.Timedelta(hours=1), energy_rate=1000.0))
+
+
+HOURS = np.arange(24)
+at = lambda day, h: day + pd.Timedelta(hours=int(h))
+price = pd.DataFrame({"electricity, working day": [100 * per_kwh(elec, "cost", at(WORKDAY, h)) for h in HOURS],
+                      "electricity, other days": [100 * per_kwh(elec, "cost", at(OFFDAY, h)) for h in HOURS],
+                      "gas (October)": [100 * per_kwh(gas, "cost", at(WORKDAY, h)) for h in HOURS]}, index=HOURS)
+carbon = pd.DataFrame({"electricity": [per_kwh(elec, "carbon", at(WORKDAY, h)) for h in HOURS],
+                       "gas": [per_kwh(gas, "carbon", at(WORKDAY, h)) for h in HOURS]}, index=HOURS)
+gas_by_month = pd.Series([100 * per_kwh(gas, "cost", pd.Timestamp(2023, m, 15)) for m in range(1, 13)], index=range(1, 13))
+print("cents per kWh by hour:")
+print(price.round(2).T.to_string())
+print("\nkg carbon per kWh by hour:")
+print(carbon.round(3).T.to_string())
+print("\ngas, cents per kWh by month:", gas_by_month.round(2).to_dict())
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.0))
+a1.plot(HOURS, price["electricity, working day"], color=BLUE, drawstyle="steps-post", label="electricity, working day")
+a1.plot(HOURS, price["electricity, other days"], color=BLUE, linestyle="--", drawstyle="steps-post", label="electricity, other days")
+a1.plot(HOURS, price["gas (October)"], color=AQUA, drawstyle="steps-post", label="gas (October)")
+a1.set_title("Price")
+a1.set_ylabel("cents per kWh")
+a2.plot(HOURS, carbon["electricity"], color=BLUE, drawstyle="steps-post", label="electricity")
+a2.plot(HOURS, carbon["gas"], color=AQUA, drawstyle="steps-post", label="gas")
+a2.set_title("Carbon")
+a2.set_ylabel("kg per kWh")
+for ax, where in ((a1, "center right"), (a2, "lower right")):
+    ax.set_xlabel("hour of day")
+    ax.set_xticks(range(0, 25, 3))
+    ax.set_xlim(0, 23)
+    ax.set_ylim(0, None)
+    ax.legend(loc=where, fontsize=9)
+fig.tight_layout()
+plt.show()
+-----
+#MD A useful way to read the weights: with every occupant 1 K outside the band, one step costs 0.6 x 0.2 = 0.12. The table asks how much plant power costs the same 0.12 in one step on a working day in the demo building, spent on gas alone or on electricity alone. Electricity and gas share one denominator, so the figures move a little with the hourly electricity price. In this building, 1 K of discomfort for everyone is worth running roughly half of the rated gas plant.
+-----
+P_ELEC_KW, P_GAS_KW = cfg["max_electricity_rate"] / 1000, cfg["max_natural_gas_rate"] / 1000
+one_kelvin = W_P / W_SUM * (1 / REF_K)
+rows = []
+for h in (3, 9, 13, 18):
+    t = at(WORKDAY, h)
+    ce, cg, ke, kg = (per_kwh(elec, "cost", t), per_kwh(gas, "cost", t), per_kwh(elec, "carbon", t), per_kwh(gas, "carbon", t))
+    cost_max, carbon_max = ce * P_ELEC_KW + cg * P_GAS_KW, ke * P_ELEC_KW + kg * P_GAS_KW
+    gas_full = (W_E * cg * P_GAS_KW / cost_max + W_C * kg * P_GAS_KW / carbon_max) / W_SUM
+    elec_full = (W_E * ce * P_ELEC_KW / cost_max + W_C * ke * P_ELEC_KW / carbon_max) / W_SUM
+    rows.append({"hour": h, "step cost, all gas at rated max": gas_full,
+                 "step cost, all electricity at rated max": elec_full,
+                 "gas kW costing 0.12": one_kelvin / gas_full * P_GAS_KW,
+                 "share of rated gas": one_kelvin / gas_full,
+                 "electric kW costing 0.12": one_kelvin / elec_full * P_ELEC_KW})
+print(f"rated maximum: {P_ELEC_KW:g} kW electricity, {P_GAS_KW:g} kW gas; 1 K for everyone costs {one_kelvin:.2f} per step")
+print(pd.DataFrame(rows).round(3).to_string(index=False))
+-----
+#MD ## 4. Climate atlas: 6 stations x 8 strips
+
+Each weather strip is 30 days of a station's hourly record, starting on a Sunday at 06:00. In the training set every building is paired with one strip per station, and `minneapolis` ships without any training scenario. Heating need below is the sum of degree-hours under the comfort band's lower edge, cooling need the degree-hours over its upper edge, across all hours of the strip. The simulator reads the CSV `Time` column as UTC and interpolates linearly between hourly rows; the atlas uses the same clock and interpolation.
+
+A dot in the corner marks a strip used by a training scenario.
+-----
+def read_strip(path: Path) -> dict:
+    fields = dict(re.findall(r"^(\w+):\s*(.+?)\s*$", path.read_text(encoding="utf-8"), flags=re.M))
+    return {"strip": fields["name"], "station": fields["name"].rsplit("_", 1)[0],
+            "csv": SB / "weather" / fields["weather_csv"], "start": pd.Timestamp(fields["start_timestamp"])}
+
+
+_temps: dict = {}
+
+
+def station_kelvin(csv: Path) -> tuple[np.ndarray, np.ndarray]:
+    """Seconds since epoch and outside temperature in K, as the simulator's weather controller reads them."""
+    if csv not in _temps:
+        df = pd.read_csv(csv)
+        t = pd.to_datetime(df["Time"], format="%Y%m%d-%H%M", utc=True)
+        order = np.argsort(t.to_numpy())
+        seconds = (t - pd.Timestamp("1970-01-01", tz="UTC")).dt.total_seconds().to_numpy()[order]
+        kelvin = ((df["TempF"].to_numpy() - 32.0) * 5.0 / 9.0 + 273.15)[order]
+        _temps[csv] = (seconds, kelvin)
+    return _temps[csv]
+
+
+def outside_k(csv: Path, times) -> np.ndarray:
+    seconds, kelvin = station_kelvin(csv)
+    t = pd.DatetimeIndex(times)
+    t = t.tz_localize("UTC") if t.tz is None else t.tz_convert("UTC")
+    return np.interp((t - pd.Timestamp("1970-01-01", tz="UTC")).total_seconds().to_numpy(), seconds, kelvin)
+
+
+training_text = (SB / "training_set.yaml").read_text(encoding="utf-8")
+TRAINING_PAIRS = re.findall(r"building:\s*(\S+)\s*\n\s*weather:\s*(\S+)", training_text)
+training_strips = {w for _, w in TRAINING_PAIRS}
+
+STRIP_DAYS = 30
+rows = []
+for path in sorted((SB / "weather").glob("*_[0-9].yaml")):
+    s = read_strip(path)
+    hours = pd.date_range(s["start"], periods=STRIP_DAYS * 24, freq="h")
+    k = outside_k(s["csv"], hours)
+    days = pd.date_range(s["start"].normalize(), periods=STRIP_DAYS, freq="D")
+    rows.append({"station": s["station"], "strip": s["strip"], "n": int(s["strip"].rsplit("_", 1)[1]),
+                 "start": s["start"], "weekday": s["start"].day_name(),
+                 "working days": sum(conversion_utils.is_work_day(d) for d in days),
+                 "mean K": k.mean(), "min K": k.min(), "max K": k.max(),
+                 "heating kKh": np.clip(LOW - k, 0, None).sum() / 1000,
+                 "cooling kKh": np.clip(k - HIGH, 0, None).sum() / 1000,
+                 "training": s["strip"] in training_strips})
+atlas = pd.DataFrame(rows)
+print("every strip starts on a Sunday at 06:00:", bool(((atlas["start"].dt.dayofweek == 6) & (atlas["start"].dt.hour == 6)).all()))
+print("stations without a training scenario:", sorted(set(atlas["station"]) - {w.rsplit("_", 1)[0] for w in training_strips}))
+print(atlas.drop(columns=["n", "start"]).round(1).to_string(index=False))
+
+BLUES = LinearSegmentedColormap.from_list("blues", ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"])
+ORANGES = LinearSegmentedColormap.from_list("oranges", ["#fdebe1", "#f9c3a6", "#f39a6d", "#eb6834", "#c4501f", "#8f3a15"])
+stations = sorted(atlas["station"].unique())
+fig, axes = plt.subplots(1, 2, figsize=(12, 3.9))
+for ax, col, cmap, title in ((axes[0], "heating kKh", BLUES, "Heating need: thousand K h below 294 K"),
+                             (axes[1], "cooling kKh", ORANGES, "Cooling need: thousand K h above 297 K")):
+    grid = atlas.pivot(index="station", columns="n", values=col).loc[stations]
+    ax.imshow(grid.to_numpy(), cmap=cmap, aspect="auto", vmin=0)
+    ax.grid(False)
+    norm = grid.to_numpy() / max(grid.to_numpy().max(), 1e-9)
+    for i, st in enumerate(stations):
+        for j, n in enumerate(grid.columns):
+            value = grid.iloc[i, j]
+            ax.text(j, i, f"{value:.1f}", ha="center", va="center", fontsize=8,
+                    color="white" if norm[i, j] > 0.55 else INK)
+            if f"{st}_{n}" in training_strips:
+                ax.plot(j + 0.36, i - 0.3, "o", markersize=3.5, color=INK_2 if norm[i, j] <= 0.55 else "white")
+    ax.set_xticks(range(len(grid.columns)), [f"_{n}" for n in grid.columns])
+    ax.set_yticks(range(len(stations)), stations)
+    ax.set_xlabel("strip (30 days each, roughly six weeks apart)")
+    ax.set_title(title)
+fig.tight_layout()
+plt.show()
+-----
+#MD ## 5. An evaluation harness that matches the gateway
+
+The gateway builds each environment with `evaluate.load_hybrid_environment` from inside the data root, turns off the per-episode metric dump, sets the occupancy normalisation constant to 125 and gives the policy the metadata from `evaluate.create_building_meta_data`. `load_env` in section 2 does exactly that. `rollout` below steps a policy, validates every action with the shipped `evaluate.validate_action`, and records each step's reward components from `env.get_reward_info_and_response()`.
+
+Every rollout runs three checks:
+- the reward from `env.step` equals the reward response's `agent_reward_value`;
+- the three normalised components, weighted, add up to that same reward;
+- the comfort component recomputed from zone temperatures, setpoints and occupancy with the formula in section 2 matches the simulator's.
+
+Section 6 also compares one rollout's mean reward with the shipped `evaluate.run_policy`.
+-----
+TOL = 1e-6  # proto floats; the observed errors are printed with every rollout
+
+
+def shortfall_of(deviation: np.ndarray) -> np.ndarray:
+    return np.where(deviation <= REF_K, deviation / REF_K, 1.0 + ((deviation - REF_K) / REF_K) ** 2)
+
+
+def rollout(policy_name: str, config: Path, n_steps: int) -> pd.DataFrame:
+    """Run one shipped policy (a key of evaluate.POLICY_MAP) for n_steps; one row per step."""
+    env, meta = load_env(config)
+    policy = evaluate.initialize_policy(evaluate.POLICY_MAP[policy_name], meta, env.action_spec())
+    obs, _ = env.reset()
+    rows = []
+    for _ in range(n_steps):
+        action = evaluate.validate_action(evaluate.get_policy_action(policy, obs), env.action_spec())
+        obs, reward, terminated, truncated, _ = env.step(action)
+        info, resp = env.get_reward_info_and_response()
+        zones = list(info.zone_reward_infos.values())
+        temp = np.array([z.zone_air_temperature for z in zones])
+        heat = np.array([z.heating_setpoint_temperature for z in zones])
+        cool = np.array([z.cooling_setpoint_temperature for z in zones])
+        occupants = np.array([z.average_occupancy for z in zones])
+        dev = np.maximum(0.0, np.maximum(temp - cool, heat - temp))
+        recomputed = -(occupants * shortfall_of(dev)).sum() / occupants.sum() if occupants.sum() > 0 else 0.0
+        rows.append({"time": conversion_utils.proto_to_pandas_timestamp(info.start_timestamp),
+                     "reward": float(reward), "agent_reward": resp.agent_reward_value,
+                     "comfort": resp.normalized_productivity_regret, "energy": resp.normalized_energy_cost,
+                     "carbon": resp.normalized_carbon_emission, "comfort_recomputed": recomputed,
+                     "occupants": resp.total_occupancy, "zone_mean_k": temp.mean(),
+                     "zone_min_k": temp.min(), "zone_max_k": temp.max(),
+                     "band_low_k": heat.mean(), "band_high_k": cool.mean()})
+        if terminated or truncated:
+            break
+    df = pd.DataFrame(rows)
+    df["cost_comfort"] = -W_P * df["comfort"] / W_SUM
+    df["cost_energy"] = W_E * df["energy"] / W_SUM
+    df["cost_carbon"] = W_C * df["carbon"] / W_SUM
+    df.attrs["checks"] = check_rollout(df)
+    return df
+
+
+def check_rollout(df: pd.DataFrame) -> dict:
+    errors = {"env.step vs agent_reward_value": float((df["reward"] - df["agent_reward"]).abs().max()),
+              "weighted components vs reward": float((df["cost_comfort"] + df["cost_energy"] + df["cost_carbon"] + df["agent_reward"]).abs().max()),
+              "recomputed comfort vs simulator": float((df["comfort_recomputed"] - df["comfort"]).abs().max())}
+    failed = {name: err for name, err in errors.items() if not err <= TOL}
+    if failed:
+        raise AssertionError(f"reward decomposition mismatch above {TOL}: {failed}")
+    return errors
+
+
+def leaderboard_score(runs: dict) -> float:
+    """Gateway metric over a set of rollouts: mean over scenarios of the mean per-step cost."""
+    return float(np.mean([-df["reward"].mean() for df in runs.values()]))
+-----
+#MD ## 6. Four reference controllers, three climates
+
+All four ship in `smart_buildings/baselines/` and are registered in `evaluate.POLICY_MAP`:
+- `all_off`: everything off. It shows what an unconditioned building costs.
+- `fixed_setpoint`: one comfort band all day, every day, no setback.
+- `pid`: the same controller following the occupancy schedule, with the eco band at night and on days off.
+- `pid_water`: `pid` with the refinements in `pid_plus.py` (worst-zone tracking, economiser, proportional reheat, hot-water reset).
+
+One building, three of its training strips: a cold one, a hot one and a mild one (their rows in the atlas). Each run covers the first 37 hours of the strip, Sunday 06:00 with an empty building to Monday 19:00, the end of the first occupied day. That fits a CPU session and still shows the two ways a controller loses: paying to condition an empty building, and missing the band when people are in. The cell checks that Monday really is a working day with occupants, because a strip whose Monday is a public holiday would have no comfort term at all.
+
+These are training scenarios, so read the numbers as a comparison between policies. The leaderboard runs held-out scenarios.
+-----
+BUILDING = "building_train_8"
+SCENARIOS = {"cold": "fairbanks_8", "hot": "phoenix_4", "mild": "atlanta_1"}
+POLICIES = ["all_off", "fixed_setpoint", "pid", "pid_water"]
+assert all((BUILDING, strip) in TRAINING_PAIRS for strip in SCENARIOS.values())
+
+start = read_strip(SB / "weather" / f"{SCENARIOS['cold']}.yaml")["start"]
+end = start.normalize() + pd.Timedelta(days=1, hours=cfg["evening_start_hour"])
+N_STEPS = int((end - start).total_seconds() // STEP_S)
+print(f"{BUILDING}: {len(demo_meta['zone_temp_indices'])} zones, {len(demo_meta['ahu_zone_assignments'])} air handlers; "
+      f"{N_STEPS} steps per run ({start:%a %H:%M} to {end:%a %H:%M})")
+
+runs = {}
+t_all = time.perf_counter()
+for climate, strip in SCENARIOS.items():
+    config = SCENARIOS_DIR / BUILDING / strip / "config.gin"
+    for name in POLICIES:
+        t0 = time.perf_counter()
+        df = runs[climate, name] = rollout(name, config, N_STEPS)
+        worst = max(df.attrs["checks"].values())
+        print(f"{climate:>4}  {strip:<12} {name:<15} mean cost {-df['reward'].mean():.4f}   "
+              f"worst check error {worst:.1e}   {time.perf_counter() - t0:4.0f} s")
+print(f"{len(runs)} rollouts in {(time.perf_counter() - t_all) / 60:.1f} min")
+
+for climate, strip in SCENARIOS.items():
+    df = runs[climate, "pid_water"]
+    occupied = df["occupants"] > 0
+    first, last = df["time"].min(), df["time"].max()
+    print(f"{climate}: {strip}, {first:%a %Y-%m-%d %H:%M} to {last:%a %Y-%m-%d %H:%M}, occupied steps {int(occupied.sum())}, "
+          f"working day {df['time'].iloc[-1]:%a} = {conversion_utils.is_work_day(df['time'].iloc[-1])}")
+    assert occupied.sum() > 0, f"{strip}: no occupants in the window, the comfort term would be zero"
+-----
+rows = []
+for (climate, name), df in runs.items():
+    occupied = df["occupants"] > 0
+    rows.append({"climate": climate, "policy": name, "mean cost": -df["reward"].mean(),
+                 "comfort": df["cost_comfort"].mean(), "energy": df["cost_energy"].mean(), "carbon": df["cost_carbon"].mean(),
+                 "cost per occupied step": -df.loc[occupied, "reward"].mean(),
+                 "cost per empty step": 0.0 - df.loc[~occupied, "reward"].mean(),
+                 "worst occupied deviation K": np.maximum(df.loc[occupied, "band_low_k"] - df.loc[occupied, "zone_min_k"],
+                                                          df.loc[occupied, "zone_max_k"] - df.loc[occupied, "band_high_k"]).clip(lower=0).max()})
+summary = pd.DataFrame(rows)
+print(summary.round(4).to_string(index=False))
+for name in POLICIES:
+    print(f"gateway-style score over the three scenarios, {name:<15}: {leaderboard_score({c: runs[c, name] for c in SCENARIOS}):.4f}")
+
+PARTS = [("comfort", BLUE), ("energy", ORANGE), ("carbon", AQUA)]
+fig, axes = plt.subplots(1, 3, figsize=(13, 3.6), sharey=True)
+for ax, (climate, strip) in zip(axes, SCENARIOS.items()):
+    part = summary[summary["climate"] == climate].set_index("policy").loc[POLICIES]
+    left = np.zeros(len(POLICIES))
+    for col, colour in PARTS:
+        ax.barh(range(len(POLICIES)), part[col], left=left, color=colour, height=0.6,
+                edgecolor=SURFACE, linewidth=2, label=col)
+        left += part[col].to_numpy()
+    for i, total in enumerate(left):
+        ax.text(total, i, f" {total:.3f}", va="center", fontsize=9, color=INK)
+    ax.set_title(f"{climate}: {strip}")
+    ax.set_xlim(0, left.max() * 1.25)
+    ax.set_xlabel("mean cost per step")
+    ax.grid(axis="y", visible=False)
+axes[0].set_yticks(range(len(POLICIES)), POLICIES)
+axes[0].invert_yaxis()
+axes[0].legend(loc="lower right", fontsize=9)
+fig.suptitle(f"Where each controller pays, {BUILDING}, Sunday 06:00 to Monday 19:00", color=INK, fontweight="bold")
+fig.tight_layout()
+plt.show()
+-----
+#MD The time series for the cold scenario shows the mechanism behind those bars: what each controller does to the zones while the building is empty, and what that leaves for Monday morning.
+-----
+COLOURS = dict(zip(POLICIES, (BLUE, ORANGE, AQUA, YELLOW)))
+climate, strip = "cold", SCENARIOS["cold"]
+base = runs[climate, POLICIES[0]]
+t = pd.DatetimeIndex(base["time"])
+outside = outside_k(read_strip(SB / "weather" / f"{strip}.yaml")["csv"], t)
+
+fig, (a0, a1, a2) = plt.subplots(3, 1, figsize=(11, 8.2), sharex=True, gridspec_kw={"height_ratios": [1, 2, 1.4]})
+a0.plot(t, outside - 273.15, color=INK_2, linewidth=1.5)
+a0.set_ylabel("outside, C")
+a0.set_title(f"{BUILDING} / {strip}: outside air, zone temperatures and cost per step")
+band = a1.fill_between(t, base["band_low_k"] - 273.15, base["band_high_k"] - 273.15, color=GRID, step="post", label="current band")
+for name in POLICIES:
+    df = runs[climate, name]
+    a1.plot(t, df["zone_mean_k"] - 273.15, color=COLOURS[name], label=name)
+    a2.plot(t, -df["reward"], color=COLOURS[name], label=name)
+occupied = base["occupants"].to_numpy() > 0
+for ax in (a1, a2):
+    ax.fill_between(t, 0, 1, where=occupied, color=YELLOW, alpha=0.12, transform=ax.get_xaxis_transform(), linewidth=0)
+a1.set_ylabel("zone mean, C")
+a1.legend(handles=[band], fontsize=9, loc="lower left")
+a2.set_ylabel("cost per step")
+a2.legend(ncol=2, fontsize=9, loc="upper left")
+a2.set_xlabel("simulator time (shaded: occupants present)")
+a2.xaxis.set_major_formatter(mdates.DateFormatter("%a %H:%M"))
+fig.tight_layout()
+plt.show()
+-----
+#MD ### Does the harness agree with the shipped evaluator?
+
+`evaluate.run_policy` is the loop behind `python -m smart_buildings.evaluate`. Run on a fresh environment of the cold scenario with `pid_water` for the same number of steps, its mean reward should equal the harness's to floating-point precision, since the simulator's occupancy and convection draws are seeded in `config.gin`.
+-----
+config = SCENARIOS_DIR / BUILDING / SCENARIOS["cold"] / "config.gin"
+ref_env, ref_meta = load_env(config)
+ref_policy = evaluate.initialize_policy(evaluate.POLICY_MAP["pid_water"], ref_meta, ref_env.action_spec())
+shipped = evaluate.run_policy(ref_env, evaluate.SimulationTracker(ref_env, capture_snapshots=False), ref_policy, N_STEPS)
+mine = runs["cold", "pid_water"]["reward"]
+print(f"shipped evaluate.run_policy: {shipped['num_steps']} steps, mean reward {shipped['mean_reward']:.10f}")
+print(f"this harness:                {len(mine)} steps, mean reward {mine.mean():.10f}")
+assert shipped["num_steps"] == len(mine) and abs(shipped["mean_reward"] - mine.mean()) < 1e-12
+print("match")
+-----
+#MD ## What the runs show, and how to use the harness
+
+The numbers are in the tables above; the pattern is what carries over.
+
+`all_off` pays nothing for energy and is still the most expensive controller in the cold and hot runs, and about level with `pid` in the mild one. Its whole bill lands on the occupied steps, where the comfort penalty keeps growing with the deviation.
+
+`pid` and `pid_water` spend far less than `fixed_setpoint` on the empty Sunday, so the setback itself works. What it costs shows up on Monday: `pid` follows the schedule, so it heads back to the comfort band when the comfort window opens at 06:00, which is also when occupants start to arrive, and the morning is spent outside the band (visible in the cold time series). Over this 37-hour window, holding the band the whole time beats `pid` in all three climates.
+
+Rankings also move with the climate. `pid_water` is first or level in the cold and mild runs and far behind `fixed_setpoint` in the hot one. The same controller can cost several times more in one strip than in another, and since the leaderboard weights every scenario equally, the hardest strips in the atlas carry the average.
+
+The window here holds one empty day and one occupied day. A full episode has five working days a week plus nights and weekends, so the balance between setback savings and recovery cost shifts: run full 30-day episodes (8640 steps) on several buildings, including the coldest and hottest strips, before trusting a conclusion. To test your own policy, give it the competition interface (`__init__(building_meta_data, action_spec)` and `get_action(obs)`), add it to `evaluate.POLICY_MAP` and call `rollout`.

@@ -8,7 +8,18 @@
 - **Assigned Kaggle Account / Submission Owner**: `kallalmukherjer` (configured in `v2/make_submission.py` and `kernel-metadata.json`: `kallalmukherjer/sb-hbd-base`, `kallalmukherjer/sb-hbd-v2-c1`)
 - **Base Policy Attribution**: nmindui's `HeatBalanceDispatchPolicy` (https://www.kaggle.com/code/nmindui/smartbuildingbynmindui)
 
-All data, scripts, policies, experiment logs, farm artifacts, and submissions from `D:\ml-work\sbsim\v2` have been copied into `c:\Users\USER\OneDrive\Desktop\TARA\v2` (`682` files, `151.34 MB`), alongside the existing `.claude\settings.json`.
+All data, scripts, policies, experiment logs, farm artifacts, candidate controllers, tools, evaluation kernels, and submissions from `D:\ml-work\sbsim` are stored in `c:\Users\USER\OneDrive\Desktop\TARA` alongside `.claude\settings.json`.
+
+## Top-Level Project & Participation Folders
+
+- **`cand/`** (`67` files, `9.79 MB`): Candidate policies (`apexcrown.py`, `coldstandby282.py`, `ctrly.py`, `default.py`, `hotloop.py`, `nmindui.py`, `reservepid.py`, `sizeaware.py`, `sovereign8.py`, `storage340.py`) and unpacked module directories.
+- **`submission/`** (`5` files, `0.78 MB`): Initial Kaggle submission (`smart-buildings-checked-controller.ipynb`, `kernel-metadata.json`, `note.md`, `out/smart-buildings-checked-controller.log`, `out/submission.parquet` — Submission ref `59170436`, `building_train_1/atlanta_2` mean reward `-0.0027` over `8641` steps).
+- **`kaggle_eval/`** (`19` files, `1.61 MB`): Kaggle 5-scenario evaluation kernels (`apexcrown`, `coldstandby282`, `ctrly`, `dry_run.py`) and their `.json` / `.log` outputs.
+- **`tools/`** (`7` files, `0.02 MB`): Evaluation & Kaggle submission scripts (`sb_eval.py`, `build_eval_kernel.py`, `build_submission.py`, `auto_submit.py`, `push_and_submit.sh`, `make_candidate.py`, `nb_cells.py`).
+- **`logs/`** (`3` files): `auto_submit.log`, `push_submit.log`, `round_a.log`.
+- **`results/`** (`9` files): Round 1 local benchmark outputs (`default__288.json`, `local_fairbanks_1.json`, `smoke_*__288.json`).
+- **`public_nb/`** (`47` files, `5.37 MB`) & **`public_nb2/`** (`28` files, `0.74 MB`): Reference public Kaggle notebooks evaluated during candidate selection.
+- **`v2/`** (`682` files, `151.34 MB`): Phase 2 development & submissions (`policies/`, `subs/`, `results/`, `farm/`, `extra_buildings/`).
 
 ## Folder Structure
 

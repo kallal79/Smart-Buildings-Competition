@@ -1,0 +1,32 @@
+[
+ {
+  "scenario": "building_train_2/singapore_1",
+  "score": 0.004615198792610739,
+  "steps": 8640,
+  "seconds": 3915.7
+ },
+ {
+  "scenario": "building_train_4/atlanta_5",
+  "score": 0.006255557825114398,
+  "steps": 8640,
+  "seconds": 3504.7
+ },
+ {
+  "scenario": "building_train_5/denver_3",
+  "score": 0.0034521267275324508,
+  "steps": 8640,
+  "seconds": 3564.7
+ },
+ {
+  "scenario": "building_train_7/phoenix_3",
+  "score": 0.005433566345343223,
+  "steps": 8640,
+  "seconds": 2357.9
+ },
+ {
+  "scenario": "building_train_8/fairbanks_8",
+  "score": 0.020330645375351095,
+  "steps": 8640,
+  "seconds": 2212.0
+ }
+]

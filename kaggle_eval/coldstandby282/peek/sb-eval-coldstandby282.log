@@ -1,0 +1,15 @@
+[{"stream_name":"stdout","time":1.039816244,"data":"/usr/bin/python3 /kaggle/working/sb_eval.py /kaggle/working/coldstandby282.py --workers 5 --scenarios building_train_2/singapore_1 building_train_4/atlanta_5 building_train_5/denver_3 building_train_7/phoenix_3 building_train_8/fairbanks_8\n"}
+,{"stream_name":"stdout","time":2040.734605288,"data":"  coldstandby282   building_train_2/singapore_1     0.004697 (8640 steps, 1991.5s)\n"}
+,{"stream_name":"stdout","time":2040.734780762,"data":"  coldstandby282   building_train_4/atlanta_5       0.006323 (8640 steps, 1719.1s)\n"}
+,{"stream_name":"stdout","time":2040.734790489,"data":"  coldstandby282   building_train_5/denver_3        0.003370 (8640 steps, 1753.9s)\n"}
+,{"stream_name":"stdout","time":2040.734796847,"data":"  coldstandby282   building_train_7/phoenix_3       0.005435 (8640 steps, 1039.5s)\n"}
+,{"stream_name":"stdout","time":2040.73490348,"data":"  coldstandby282   building_train_8/fairbanks_8     0.022477 (8640 steps, 971.6s)\n"}
+,{"stream_name":"stdout","time":2040.820542543,"data":"coldstandby282: mean score 0.008461 over 5/5 scenarios -\u003e coldstandby282__8640__5sc.json\n"}
+,{"stream_name":"stdout","time":2040.820573839,"data":"done in 2040s\n"}
+,{"stream_name":"stderr","time":2043.734750028,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2043.734790091,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2044.036484548,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2044.036518151,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2045.058236863,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2045.725954058,"data":"[NbConvertApp] Writing 319987 bytes to __results__.html\n"}
+]

@@ -1,0 +1,23 @@
+{
+  "id": "alexchilton/yes-rl-can-run-a-building-residual-ppo",
+  "id_no": 141378085,
+  "title": "Yes, RL Can Run a Building: Residual PPO",
+  "code_file": "yes-rl-can-run-a-building-residual-ppo.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "keywords": [],
+  "dataset_sources": [
+    "alexchilton/smart-buildings-residual-rl"
+  ],
+  "kernel_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:17b2fc7f27c25c6c2fd4230ec8e66097ab2b89fc88e1e4d6f338b72e1ee0bc3e",
+  "machine_shape": "None"
+}

@@ -1,0 +1,24 @@
+[{"stream_name":"stderr","time":8.72289309,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":8.722962612,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":10.094368668,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.094402756,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.094409303,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.094414423,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.951516201,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.95159297,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.951601318,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.951606271,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12.812484017,"data":"Author: Rishabh Bafna | Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":12.81352122,"data":"Verified policy modules unpacked: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights']\n"}
+,{"stream_name":"stdout","time":1185.63534593,"data":"Episode finished! Total reward: {'agent_0': -23.403565210532634}\n"}
+,{"stream_name":"stdout","time":1185.63538264,"data":"[gateway] building_train_1/atlanta_2: mean reward=-0.0027 over 8641 steps in 1169s\n"}
+,{"stream_name":"stdout","time":1185.819065948,"data":"[gateway] mean scenario reward total, for logs only: -0.0027\n"}
+,{"stream_name":"stderr","time":1192.586363185,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1192.58640306,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1192.830395082,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1192.830424751,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1193.86471019,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1193.97540291,"data":"[NbConvertApp] Writing 820433 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1197.378203175,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1198.178901258,"data":"[NbConvertApp] Writing 1158838 bytes to __results__.html\n"}
+]

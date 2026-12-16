@@ -1,0 +1,6 @@
+20:14 {'apexcrown': 'RUNNING', 'ctrly': 'RUNNING', 'coldstandby282': 'COMPLETE'}
+23:29 {'apexcrown': 'COMPLETE', 'ctrly': '?', 'coldstandby282': '?'}
+23:34 {'apexcrown': 'COMPLETE', 'ctrly': 'COMPLETE', 'coldstandby282': 'COMPLETE'}
+ranking: [('apexcrown', 0.01371, True), ('ctrly', 0.014126, True), ('coldstandby282', 0.014592, True)]
+wrote D:\ml-work\sbsim\submission\kernel\smart-buildings-checked-controller.ipynb | image: gcr.io/kaggle-images/python@sha256:0717e81990be591f8c5f98f033d29ab23e9ffde057e5b3a6bd4371f93969e962
+/bin/bash: D:ml-worksbsimtoolspush_and_submit.sh: No such file or directory

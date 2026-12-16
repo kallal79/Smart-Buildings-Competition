@@ -1,0 +1,7 @@
+[
+ {
+  "scenario": "building_train_1/fairbanks_1",
+  "error": "ModuleNotFoundError: No module named 'torch'",
+  "trace": "Traceback (most recent call last):\n  File \"D:\\ml-work\\sbsim\\tools\\sb_eval.py\", line 61, in run_scenario\n    Policy = _load_class(path, cls_name)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\ml-work\\sbsim\\tools\\sb_eval.py\", line 45, in _load_class\n    spec.loader.exec_module(module)\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"D:\\ml-work\\sbsim\\cand\\sovereign8.py\", line 13, in <module>\n    import torch\nModuleNotFoundError: No module named 'torch'\n"
+ }
+]

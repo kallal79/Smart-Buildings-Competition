@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":1.166785524,"data":"/usr/bin/python3 /kaggle/working/sb_eval.py /kaggle/working/ctrly.py --workers 5 --scenarios building_train_2/singapore_1 building_train_4/atlanta_5 building_train_5/denver_3 building_train_7/phoenix_3 building_train_8/fairbanks_8\n"}
+,{"stream_name":"stdout","time":35.275633488,"data":"Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":35.278490152,"data":"Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":35.31187097,"data":"Policy modules: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights'] -\u003e /kaggle/working/ctrly_modules\n"}
+,{"stream_name":"stdout","time":35.316269345,"data":"Policy modules: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights'] -\u003e /kaggle/working/ctrly_modules\n"}
+,{"stream_name":"stdout","time":35.377291059,"data":"Policy class: ctrl_y.CtrlY\n"}
+,{"stream_name":"stdout","time":35.377323072,"data":"Policy PARAMS overrides: {'y_mode': 'start', 'y_post': 'ramp', 'y_safety': 0.7, 'y_slack_hours': 0.0}\n"}
+,{"stream_name":"stdout","time":35.380628008,"data":"Policy class: ctrl_y.CtrlY\n"}
+,{"stream_name":"stdout","time":35.380657182,"data":"Policy PARAMS overrides: {'y_mode': 'start', 'y_post': 'ramp', 'y_safety': 0.7, 'y_slack_hours': 0.0}\n"}
+,{"stream_name":"stdout","time":47.105832041,"data":"Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":47.168926922,"data":"Policy modules: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights'] -\u003e /kaggle/working/ctrly_modules\n"}
+,{"stream_name":"stdout","time":47.258541672,"data":"Policy class: ctrl_y.CtrlY\n"}
+,{"stream_name":"stdout","time":47.258572914,"data":"Policy PARAMS overrides: {'y_mode': 'start', 'y_post': 'ramp', 'y_safety': 0.7, 'y_slack_hours': 0.0}\n"}
+,{"stream_name":"stdout","time":47.519176427,"data":"Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":47.566776433,"data":"Policy modules: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights'] -\u003e /kaggle/working/ctrly_modules\n"}
+,{"stream_name":"stdout","time":47.57418676,"data":"Policy class: ctrl_y.CtrlY\n"}
+,{"stream_name":"stdout","time":47.574383561,"data":"Policy PARAMS overrides: {'y_mode': 'start', 'y_post': 'ramp', 'y_safety': 0.7, 'y_slack_hours': 0.0}\n"}
+,{"stream_name":"stdout","time":48.720477679,"data":"Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":48.769173627,"data":"Policy modules: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights'] -\u003e /kaggle/working/ctrly_modules\n"}
+,{"stream_name":"stdout","time":48.951218543,"data":"Policy class: ctrl_y.CtrlY\n"}
+,{"stream_name":"stdout","time":48.951402194,"data":"Policy PARAMS overrides: {'y_mode': 'start', 'y_post': 'ramp', 'y_safety': 0.7, 'y_slack_hours': 0.0}\n"}
+,{"stream_name":"stdout","time":3813.985393707,"data":"  ctrly            building_train_2/singapore_1     0.004616 (8640 steps, 3765.0s)\n"}
+,{"stream_name":"stdout","time":3813.985507527,"data":"  ctrly            building_train_4/atlanta_5       0.006256 (8640 steps, 3379.1s)\n"}
+,{"stream_name":"stdout","time":3813.985556223,"data":"  ctrly            building_train_5/denver_3        0.003463 (8640 steps, 3424.2s)\n"}
+,{"stream_name":"stdout","time":3813.985585162,"data":"  ctrly            building_train_7/phoenix_3       0.005451 (8640 steps, 2243.6s)\n"}
+,{"stream_name":"stdout","time":3813.985591837,"data":"  ctrly            building_train_8/fairbanks_8     0.021670 (8640 steps, 2094.4s)\n"}
+,{"stream_name":"stdout","time":3814.085306139,"data":"ctrly: mean score 0.008291 over 5/5 scenarios -\u003e ctrly__8640__5sc.json\n"}
+,{"stream_name":"stdout","time":3814.085359133,"data":"done in 3813s\n"}
+,{"stream_name":"stderr","time":3816.896943928,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3816.896976234,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3817.213142089,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3817.21317158,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3818.250288543,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3818.885732596,"data":"[NbConvertApp] Writing 1086488 bytes to __results__.html\n"}
+]

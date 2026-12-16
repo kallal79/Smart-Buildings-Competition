@@ -1,0 +1,25 @@
+[{"stream_name":"stdout","time":1.22887343,"data":"/usr/bin/python3 /kaggle/working/sb_eval.py /kaggle/working/apexcrown.py --workers 5 --scenarios building_train_2/singapore_1 building_train_4/atlanta_5 building_train_5/denver_3 building_train_7/phoenix_3 building_train_8/fairbanks_8\n"}
+,{"stream_name":"stdout","time":40.502886581,"data":"Author: Rishabh Bafna | Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":40.503479406,"data":"Verified policy modules unpacked: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights']\n"}
+,{"stream_name":"stdout","time":40.506181125,"data":"Author: Rishabh Bafna | Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":40.506213835,"data":"Verified policy modules unpacked: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights']\n"}
+,{"stream_name":"stdout","time":53.612991231,"data":"Author: Rishabh Bafna | Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":53.613147556,"data":"Verified policy modules unpacked: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights']\n"}
+,{"stream_name":"stdout","time":56.069189607,"data":"Author: Rishabh Bafna | Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":56.075076989,"data":"Verified policy modules unpacked: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights']\n"}
+,{"stream_name":"stdout","time":56.761179967,"data":"Author: Rishabh Bafna | Competition data folder: /kaggle/input/competitions/neurips-2026-smart-buildings/\n"}
+,{"stream_name":"stdout","time":56.761245229,"data":"Verified policy modules unpacked: ['ctrl_w', 'ctrl_w2', 'ctrl_w4', 'ctrl_w5', 'ctrl_x', 'ctrl_y', 'wu_core', 'wu_weights']\n"}
+,{"stream_name":"stdout","time":3972.709949619,"data":"  apexcrown        building_train_2/singapore_1     0.004615 (8640 steps, 3915.7s)\n"}
+,{"stream_name":"stdout","time":3972.710342418,"data":"  apexcrown        building_train_4/atlanta_5       0.006256 (8640 steps, 3504.7s)\n"}
+,{"stream_name":"stdout","time":3972.710359816,"data":"  apexcrown        building_train_5/denver_3        0.003452 (8640 steps, 3564.7s)\n"}
+,{"stream_name":"stdout","time":3972.7103652,"data":"  apexcrown        building_train_7/phoenix_3       0.005434 (8640 steps, 2357.9s)\n"}
+,{"stream_name":"stdout","time":3972.710370079,"data":"  apexcrown        building_train_8/fairbanks_8     0.020331 (8640 steps, 2212.0s)\n"}
+,{"stream_name":"stdout","time":3972.793347016,"data":"apexcrown: mean score 0.008017 over 5/5 scenarios -\u003e apexcrown__8640__5sc.json\n"}
+,{"stream_name":"stdout","time":3972.793383258,"data":"done in 3971s\n"}
+,{"stream_name":"stderr","time":3975.87421438,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3975.874249691,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3976.304613209,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3976.304646914,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3977.457210497,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3978.115330117,"data":"[NbConvertApp] Writing 1088972 bytes to __results__.html\n"}
+]
