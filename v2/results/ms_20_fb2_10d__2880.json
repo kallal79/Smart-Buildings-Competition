@@ -1,0 +1,30 @@
+{
+ "tag": "ms_20_fb2_10d",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "EMPTY_ADAPTIVE": true,
+  "SOAK_LEAD": true,
+  "NIGHT_COOL": true,
+  "NC_HEAT_RATIO": 1.0,
+  "BASE_MARGIN": 0.0,
+  "MARGIN_SIGMA": 2.0
+ },
+ "steps": 2880,
+ "mean": 0.012774610309190849,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_2/fairbanks_2",
+   "score": 0.012774610309190849,
+   "steps": 2880,
+   "comfort": 0.00015883214018028776,
+   "energy": 0.003592657051720428,
+   "carbon": 0.00902312112206448,
+   "sim_s": 887.5,
+   "policy_s": 20.3,
+   "rss_mb": 228,
+   "guarded": 0
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+[
+ {
+  "scenario": "building_train_1/fairbanks_1",
+  "score": 0.04229741630503533,
+  "steps": 8640,
+  "comfort": 0.0007444951732184614,
+  "energy": 0.011955246712929041,
+  "carbon": 0.029597674461084925,
+  "sim_s": 1045.9,
+  "policy_s": 26.5,
+  "rss_mb": 628,
+  "tag": "w2_ea",
+  "params": {
+   "EMPTY_ADAPTIVE": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_1/fairbanks_1",
+  "score": 0.04351755498652252,
+  "steps": 8640,
+  "comfort": 0.002405126622655238,
+  "energy": 0.01170224755517028,
+  "carbon": 0.029410180813689873,
+  "sim_s": 1055.6,
+  "policy_s": 26.6,
+  "rss_mb": 627,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/fairbanks_2",
+  "score": 0.010211799242767938,
+  "steps": 8640,
+  "comfort": 4.819490180555362e-05,
+  "energy": 0.0028737361191840055,
+  "carbon": 0.007289868217973589,
+  "sim_s": 1945.2,
+  "policy_s": 52.4,
+  "rss_mb": 791,
+  "tag": "w2_bm03",
+  "params": {
+   "BASE_MARGIN": 0.03
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_8/fairbanks_8",
+  "score": 0.020522559276470793,
+  "steps": 8640,
+  "comfort": 3.748161054355294e-05,
+  "energy": 0.005548321420283172,
+  "carbon": 0.014936756239038382,
+  "sim_s": 631.6,
+  "policy_s": 21.2,
+  "rss_mb": 521,
+  "tag": "w2_lpk08",
+  "params": {
+   "LEAD_HOURS_PER_K": 0.08
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_7/minneapolis_1",
+  "score": 0.031880343094408764,
+  "steps": 8640,
+  "comfort": 7.324474302153463e-05,
+  "energy": 0.009257589808742844,
+  "carbon": 0.022549508522419364,
+  "sim_s": 699.8,
+  "policy_s": 26.8,
+  "rss_mb": 531,
+  "tag": "w2_ml",
+  "params": {
+   "MONDAY_LEAD": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x1/minneapolis_1",
+  "score": 0.02796758749387007,
+  "steps": 8640,
+  "comfort": 0.00018294297413298317,
+  "energy": 0.008029470348478052,
+  "carbon": 0.01975517415265067,
+  "sim_s": 1299.1,
+  "policy_s": 35.4,
+  "rss_mb": 686,
+  "tag": "w2_ea",
+  "params": {
+   "EMPTY_ADAPTIVE": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x1/minneapolis_1",
+  "score": 0.02827365918836188,
+  "steps": 8640,
+  "comfort": 0.0007680191719229866,
+  "energy": 0.007857912235765239,
+  "carbon": 0.019647727816928084,
+  "sim_s": 1307.8,
+  "policy_s": 35.7,
+  "rss_mb": 686,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x2/denver_1",
+  "score": 0.007954455132956657,
+  "steps": 8640,
+  "comfort": 5.982456746927371e-05,
+  "energy": 0.002290206833291383,
+  "carbon": 0.005604423731301384,
+  "sim_s": 1221.6,
+  "policy_s": 38.0,
+  "rss_mb": 634,
+  "tag": "w2_bm03",
+  "params": {
+   "BASE_MARGIN": 0.03
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_5/denver_3",
+  "score": 0.003349789216527252,
+  "steps": 8640,
+  "comfort": 3.3815328559872154e-05,
+  "energy": 0.0010037295582389577,
+  "carbon": 0.0023122443302711153,
+  "sim_s": 1421.8,
+  "policy_s": 42.2,
+  "rss_mb": 698,
+  "tag": "w2_bm03",
+  "params": {
+   "BASE_MARGIN": 0.03
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/atlanta_5",
+  "score": 0.006182602071847727,
+  "steps": 8640,
+  "comfort": 4.461749184796718e-06,
+  "energy": 0.005015389008858307,
+  "carbon": 0.0011627513111009346,
+  "sim_s": 1249.0,
+  "policy_s": 29.5,
+  "rss_mb": 731,
+  "tag": "w2_bm03",
+  "params": {
+   "BASE_MARGIN": 0.03
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_7/phoenix_3",
+  "score": 0.005339115713072543,
+  "steps": 8640,
+  "comfort": 2.270704321658299e-05,
+  "energy": 0.004309974977952819,
+  "carbon": 0.001006433690793605,
+  "sim_s": 702.0,
+  "policy_s": 24.8,
+  "rss_mb": 532,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/singapore_1",
+  "score": 0.004611989123776328,
+  "steps": 8640,
+  "comfort": 2.421364577287477e-07,
+  "energy": 0.0037116026811705727,
+  "carbon": 0.0009001443066688523,
+  "sim_s": 1464.8,
+  "policy_s": 35.0,
+  "rss_mb": 790,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ }
+]

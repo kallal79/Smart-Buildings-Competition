@@ -1,0 +1,58 @@
+[
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_1/phoenix_5",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_4/atlanta_5",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_4/singapore_3",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_4/denver_2",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_1/minneapolis_2",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_8/fairbanks_8",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_2/fairbanks_2",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ },
+ {
+  "tag": "hotloop",
+  "params": {},
+  "scenario": "building_train_7/atlanta_8",
+  "steps": 8640,
+  "cls": "SubmissionPolicy"
+ }
+]

@@ -1,0 +1,1 @@
+oracle_r10 building_train_1/fairbanks_1: score 0.041620 comfort 0.000782 energy 0.011866 carbon 0.028972  zones matched 39/39  (8640 steps, 2512s)

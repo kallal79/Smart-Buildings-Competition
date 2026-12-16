@@ -1,0 +1,50 @@
+[
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_1/singapore_8",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_2/singapore_1",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_4/singapore_3",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_5/singapore_4",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_7/singapore_6",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_8/singapore_7",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_7/minneapolis_1",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_x2/denver_1",
+  "steps": 8640
+ }
+]

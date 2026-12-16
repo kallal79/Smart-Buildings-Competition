@@ -1,0 +1,26 @@
+name: building_x1
+seed: 21021
+floor_plan:
+  width: 360
+  height: 230
+  num_floors: 3
+  min_room_size: 30
+  max_room_size: 44
+  building_shape: composite
+  shape_ratio: 0.36
+  composite_coverage: 0.70
+  composite_style: architectural
+ahu:
+  num_ahus: 5
+  max_zones_per_ahu: 10
+simulation:
+  start_timestamp: 2023-07-10 06:00
+  num_days_in_episode: 30
+  occupants_per_zone: 2
+materials:
+  exterior_cv_conductivity: 0.40
+  exterior_cv_density: 900.0
+  interior_mass_cv_density: 25.0
+  interior_wall_cv_conductivity: 0.50
+  interior_wall_cv_density: 300.0
+  exterior_cv_heat_capacity: 940.0

@@ -1,0 +1,18 @@
+{
+  "id": "kallalmukherjer/sb-farm-w3c",
+  "title": "sb farm w3c",
+  "code_file": "sb-farm-w3c.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "neurips-2026-smart-buildings"
+  ],
+  "kernel_sources": [],
+  "model_sources": [],
+  "docker_image": "gcr.io/kaggle-images/python@sha256:0717e81990be591f8c5f98f033d29ab23e9ffde057e5b3a6bd4371f93969e962"
+}

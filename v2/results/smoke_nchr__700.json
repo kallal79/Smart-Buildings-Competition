@@ -1,0 +1,26 @@
+{
+ "tag": "smoke_nchr",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "NIGHT_COOL": true,
+  "NC_HEAT_RATIO": 1.0
+ },
+ "steps": 700,
+ "mean": 0.0034279161912231107,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_5/denver_3",
+   "score": 0.0034279161912231107,
+   "steps": 700,
+   "comfort": 2.60388660951451e-06,
+   "energy": 0.001138740509482367,
+   "carbon": 0.0022865717945969666,
+   "sim_s": 258.4,
+   "policy_s": 7.2,
+   "rss_mb": 152,
+   "guarded": 0
+  }
+ ]
+}

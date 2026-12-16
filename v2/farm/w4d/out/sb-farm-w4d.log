@@ -1,0 +1,23 @@
+[{"stream_name":"stdout","time":14.212738125,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":14.212794659,"data":"  building_x2 + denver_1 -\u003e smart_buildings/extra_scenarios/building_x2/denver_1\n"}
+,{"stream_name":"stdout","time":14.212801955,"data":"\n"}
+,{"stream_name":"stdout","time":14.21280635,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":2166.970198659,"data":"w4_c1_nonc building_train_2/singapore_1 0.004585172647199969 2152\n"}
+,{"stream_name":"stdout","time":2166.970669101,"data":"w4_c1_nonc building_train_4/singapore_3 0.006423378599890734 2152\n"}
+,{"stream_name":"stdout","time":2166.972357248,"data":"w4_c1_nonc building_train_7/phoenix_3 0.005325056712969926 2152\n"}
+,{"stream_name":"stdout","time":2166.973581126,"data":"w3_c5_nc2 building_train_8/phoenix_4 0.00911444773247262 2152\n"}
+,{"stream_name":"stdout","time":2166.974776658,"data":"w3_c5_nc2 building_x2/denver_1 0.007909844098947747 2152\n"}
+,{"stream_name":"stdout","time":2166.977608462,"data":"w4_c1_nonc building_train_1/atlanta_2 0.0026737126077330652 2152\n"}
+,{"stream_name":"stdout","time":2805.412331693,"data":"w3_c1 building_train_1/denver_7 0.001584120352276841 2790\n"}
+,{"stream_name":"stdout","time":3197.539592092,"data":"w3_c5_nc2 building_train_1/denver_7 0.0015471850728789394 3183\n"}
+,{"stream_name":"stdout","time":3862.42668077,"data":"w4_c1_nonc building_train_2/phoenix_6 0.006985979866950184 3847\n"}
+,{"stream_name":"stdout","time":3862.42788608,"data":"w3_c1 building_train_1/singapore_8 0.006062872083456299 3847\n"}
+,{"stream_name":"stdout","time":3862.428972823,"data":"w3_c5_nc2 building_train_1/singapore_8 0.006062872083456299 3847\n"}
+,{"stream_name":"stdout","time":3862.466192117,"data":"done 3848\n"}
+,{"stream_name":"stderr","time":3865.388332626,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3865.388373388,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3865.728862715,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3865.728896853,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3866.829471129,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3867.507998116,"data":"[NbConvertApp] Writing 329096 bytes to __results__.html\n"}
+]

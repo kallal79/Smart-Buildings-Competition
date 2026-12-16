@@ -1,0 +1,25 @@
+{
+ "tag": "v2_nc_off03",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "NIGHT_COOL": true,
+  "NC_OFFSET": 0.3
+ },
+ "steps": 8640,
+ "mean": 0.005291004184924422,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_7/phoenix_3",
+   "score": 0.005291004184924422,
+   "steps": 8640,
+   "comfort": 5.961765645881516e-06,
+   "energy": 0.004280994438348795,
+   "carbon": 0.001004047981887525,
+   "sim_s": 551.4,
+   "policy_s": 20.4,
+   "rss_mb": 290
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "tag": "smoke_nmindui",
+ "module": "D:\\ml-work\\sbsim\\cand\\nmindui.py",
+ "params": {},
+ "steps": 288,
+ "mean": 0.003546344365329585,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_1/fairbanks_1",
+   "score": 0.003546344365329585,
+   "steps": 288,
+   "comfort": 0.0,
+   "energy": 0.0010461589399104318,
+   "carbon": 0.0025001854338269265,
+   "sim_s": 27.7,
+   "policy_s": 0.3,
+   "rss_mb": 540
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_1/fairbanks_1",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_2/fairbanks_2",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_4/fairbanks_4",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_5/fairbanks_5",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_7/fairbanks_7",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_8/fairbanks_8",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_train_4/minneapolis_8",
+  "steps": 8640
+ },
+ {
+  "tag": "nmindui_base",
+  "params": {},
+  "scenario": "building_x1/singapore_5",
+  "steps": 8640
+ }
+]

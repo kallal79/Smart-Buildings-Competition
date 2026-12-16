@@ -1,0 +1,5 @@
+building_train_7/phoenix_3: score 0.005345 comfort 0.000022 energy 0.004316 carbon 0.001008 (8640 steps, 583s) -> diag_nmindui_building_train_7__phoenix_3.npz
+D:\ml-work/sbsim/data\kaggle_evaluation\core\templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?
+  warnings.warn(
+D:\ml-work/sbsim/data\kaggle_evaluation\core\templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?
+  warnings.warn(

@@ -1,0 +1,199 @@
+[
+ {
+  "scenario": "building_train_1/minneapolis_2",
+  "score": 0.01613177228290523,
+  "steps": 8640,
+  "comfort": 7.599040695034907e-05,
+  "energy": 0.004350983752385918,
+  "carbon": 0.011704798147607918,
+  "sim_s": 1166.9,
+  "policy_s": 29.4,
+  "rss_mb": 631,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/fairbanks_3",
+  "score": 0.00661059403888068,
+  "steps": 8640,
+  "comfort": 4.4263683402267495e-05,
+  "energy": 0.0018291209058455694,
+  "carbon": 0.004737209444092523,
+  "sim_s": 2106.1,
+  "policy_s": 60.3,
+  "rss_mb": 792,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/fairbanks_4",
+  "score": 0.0010803548405348279,
+  "steps": 8640,
+  "comfort": 2.204950822362149e-05,
+  "energy": 0.0005089055071866987,
+  "carbon": 0.0005493998251067411,
+  "sim_s": 1587.3,
+  "policy_s": 38.2,
+  "rss_mb": 731,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/minneapolis_8",
+  "score": 0.005644542300265383,
+  "steps": 8640,
+  "comfort": 2.0715980224898342e-05,
+  "energy": 0.0015689939252448877,
+  "carbon": 0.0040548323954923545,
+  "sim_s": 1583.1,
+  "policy_s": 36.7,
+  "rss_mb": 732,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_5/fairbanks_5",
+  "score": 0.0012110134140782605,
+  "steps": 8640,
+  "comfort": 2.079911013753637e-05,
+  "energy": 0.0009183056609435868,
+  "carbon": 0.0002719086433041778,
+  "sim_s": 1567.5,
+  "policy_s": 53.1,
+  "rss_mb": 698,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_5/fairbanks_6",
+  "score": 0.0011151245595623618,
+  "steps": 8640,
+  "comfort": 2.415733037869938e-05,
+  "energy": 0.0005330218972359805,
+  "carbon": 0.0005579453306881983,
+  "sim_s": 1419.3,
+  "policy_s": 45.7,
+  "rss_mb": 699,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_7/fairbanks_7",
+  "score": 0.007066058148961087,
+  "steps": 8640,
+  "comfort": 6.640683748250893e-05,
+  "energy": 0.001839828873644701,
+  "carbon": 0.005159822433313967,
+  "sim_s": 759.1,
+  "policy_s": 28.6,
+  "rss_mb": 530,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_8/fairbanks_8",
+  "score": 0.02012394442725862,
+  "steps": 8640,
+  "comfort": 8.0976757107442e-05,
+  "energy": 0.005390892849381661,
+  "carbon": 0.014652074851492175,
+  "sim_s": 672.9,
+  "policy_s": 24.0,
+  "rss_mb": 515,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x2/minneapolis_1",
+  "score": 0.013964740811886882,
+  "steps": 8640,
+  "comfort": 4.6203146313917265e-05,
+  "energy": 0.003966862794159667,
+  "carbon": 0.009951674868918963,
+  "sim_s": 947.9,
+  "policy_s": 31.4,
+  "rss_mb": 635,
+  "guarded": 0,
+  "tag": "w3_c1",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0
+  },
+  "steps_req": 8640
+ }
+]

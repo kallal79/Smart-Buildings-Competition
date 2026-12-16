@@ -1,0 +1,41 @@
+{
+ "tag": "w3_c1",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "EMPTY_ADAPTIVE": true,
+  "SOAK_LEAD": true,
+  "BASE_MARGIN": 0.03,
+  "NIGHT_COOL": true,
+  "NC_HEAT_RATIO": 1.0
+ },
+ "steps": 8640,
+ "mean": 0.0126488267432971,
+ "n_ok": 2,
+ "n": 2,
+ "results": [
+  {
+   "scenario": "building_train_1/minneapolis_2",
+   "score": 0.01618320575412158,
+   "steps": 8640,
+   "comfort": 5.213988269340993e-05,
+   "energy": 0.004374340524805114,
+   "carbon": 0.011756725332831628,
+   "sim_s": 2081.2,
+   "policy_s": 54.6,
+   "rss_mb": 128,
+   "guarded": 0
+  },
+  {
+   "scenario": "building_train_8/phoenix_4",
+   "score": 0.00911444773247262,
+   "steps": 8640,
+   "comfort": 1.5088094923530408e-05,
+   "energy": 0.007398367780598537,
+   "carbon": 0.0017009918589996741,
+   "sim_s": 1350.9,
+   "policy_s": 51.8,
+   "rss_mb": 83,
+   "guarded": 0
+  }
+ ]
+}

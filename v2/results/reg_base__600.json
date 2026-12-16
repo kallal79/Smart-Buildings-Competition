@@ -1,0 +1,22 @@
+{
+ "tag": "reg_base",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_base.py",
+ "params": {},
+ "steps": 600,
+ "mean": 0.010639205610811284,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_1/fairbanks_1",
+   "score": 0.010639205610811284,
+   "steps": 600,
+   "comfort": 0.0,
+   "energy": 0.0030940879013117706,
+   "carbon": 0.00754511771670271,
+   "sim_s": 54.8,
+   "policy_s": 0.6,
+   "rss_mb": 520
+  }
+ ]
+}

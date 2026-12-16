@@ -1,0 +1,32 @@
+{
+ "w2_ea": {
+  "EMPTY_ADAPTIVE": true
+ },
+ "w2_ml": {
+  "MONDAY_LEAD": true
+ },
+ "w2_nc": {
+  "NIGHT_COOL": true
+ },
+ "w2_tou": {
+  "TOU_PRICE": true
+ },
+ "w2_lpk08": {
+  "LEAD_HOURS_PER_K": 0.08
+ },
+ "w2_lpk15": {
+  "LEAD_HOURS_PER_K": 0.15
+ },
+ "w2_bm03": {
+  "BASE_MARGIN": 0.03
+ },
+ "w2_cw15": {
+  "COMFORT_W_PER_K": 15000.0
+ },
+ "w2_ms20": {
+  "MARGIN_SIGMA": 2.0
+ },
+ "w2_orc6": {
+  "OCC_RELEASE_COLD": 6.0
+ }
+}

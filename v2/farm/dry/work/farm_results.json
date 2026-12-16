@@ -1,0 +1,32 @@
+[
+ {
+  "scenario": "building_x2/denver_1",
+  "score": 0.0,
+  "steps": 30,
+  "comfort": 0.0,
+  "energy": 0.0,
+  "carbon": 0.0,
+  "sim_s": 4.5,
+  "policy_s": 0.0,
+  "rss_mb": 545,
+  "tag": "dry",
+  "params": {
+   "BASE_MARGIN": 0.08
+  },
+  "steps_req": 30
+ },
+ {
+  "scenario": "building_train_2/singapore_1",
+  "score": 0.0,
+  "steps": 30,
+  "comfort": 0.0,
+  "energy": 0.0,
+  "carbon": 0.0,
+  "sim_s": 7.5,
+  "policy_s": 0.0,
+  "rss_mb": 698,
+  "tag": "dry",
+  "params": {},
+  "steps_req": 30
+ }
+]

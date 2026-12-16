@@ -1,0 +1,27 @@
+{
+ "tag": "smoke_soak",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "SOAK_LEAD": true,
+  "EMPTY_ADAPTIVE": true,
+  "LATE_K": 0.1,
+  "RAMP_SPARE_STEPS": 4.0
+ },
+ "steps": 600,
+ "mean": 0.010320583752860936,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_1/fairbanks_1",
+   "score": 0.010320583752860936,
+   "steps": 600,
+   "comfort": 0.0,
+   "energy": 0.0030083129235135854,
+   "carbon": 0.007312270866357721,
+   "sim_s": 78.5,
+   "policy_s": 1.1,
+   "rss_mb": 227
+  }
+ ]
+}

@@ -1,0 +1,262 @@
+[
+ {
+  "scenario": "building_train_2/fairbanks_2",
+  "score": 0.010106366492801432,
+  "steps": 8640,
+  "comfort": 4.988991584597633e-05,
+  "energy": 0.00283762430739133,
+  "carbon": 0.007218852273357786,
+  "sim_s": 2183.6,
+  "policy_s": 60.4,
+  "rss_mb": 792,
+  "guarded": 0,
+  "tag": "w3_c1",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x1/minneapolis_1",
+  "score": 0.027812698352627868,
+  "steps": 8640,
+  "comfort": 0.00011325823924975706,
+  "energy": 0.007993103221812667,
+  "carbon": 0.01970633688282454,
+  "sim_s": 1461.9,
+  "policy_s": 42.1,
+  "rss_mb": 687,
+  "guarded": 0,
+  "tag": "w3_c1",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_8/fairbanks_8",
+  "score": 0.02015794717538955,
+  "steps": 8640,
+  "comfort": 3.0372826936757348e-05,
+  "energy": 0.005417063908538746,
+  "carbon": 0.014710510454111038,
+  "sim_s": 704.1,
+  "policy_s": 24.9,
+  "rss_mb": 523,
+  "guarded": 0,
+  "tag": "w3_c3_rel8",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "OCC_RELEASE_COLD": 8.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/fairbanks_2",
+  "score": 0.01011496318349777,
+  "steps": 8640,
+  "comfort": 5.071766203285256e-05,
+  "energy": 0.002839378999309183,
+  "carbon": 0.007224866531705651,
+  "sim_s": 2178.5,
+  "policy_s": 60.3,
+  "rss_mb": 792,
+  "guarded": 0,
+  "tag": "w3_c4_late10",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "LATE_K": 0.1
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x1/minneapolis_1",
+  "score": 0.027812698352627868,
+  "steps": 8640,
+  "comfort": 0.00011325823924975706,
+  "energy": 0.007993103221812667,
+  "carbon": 0.01970633688282454,
+  "sim_s": 1472.4,
+  "policy_s": 41.7,
+  "rss_mb": 685,
+  "guarded": 0,
+  "tag": "w3_c4_late10",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "LATE_K": 0.1
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/atlanta_5",
+  "score": 0.006032722119978,
+  "steps": 8640,
+  "comfort": 2.5205946073874524e-06,
+  "energy": 0.004896490661832585,
+  "carbon": 0.0011337108635716628,
+  "sim_s": 1646.4,
+  "policy_s": 43.6,
+  "rss_mb": 730,
+  "guarded": 0,
+  "tag": "w3_c1",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/singapore_1",
+  "score": 0.004548990700777722,
+  "steps": 8640,
+  "comfort": 2.0865078757213885e-06,
+  "energy": 0.003659267329420216,
+  "carbon": 0.0008876368622658977,
+  "sim_s": 2217.7,
+  "policy_s": 57.5,
+  "rss_mb": 789,
+  "guarded": 0,
+  "tag": "w3_c1",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_5/denver_3",
+  "score": 0.003392505828282908,
+  "steps": 8640,
+  "comfort": 5.861185394433031e-05,
+  "energy": 0.001000054880727544,
+  "carbon": 0.0023338390923821908,
+  "sim_s": 1687.6,
+  "policy_s": 54.4,
+  "rss_mb": 699,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/singapore_3",
+  "score": 0.006458566903846422,
+  "steps": 8640,
+  "comfort": 5.274037540956028e-05,
+  "energy": 0.005207218922196836,
+  "carbon": 0.001198607610977402,
+  "sim_s": 1661.3,
+  "policy_s": 41.1,
+  "rss_mb": 731,
+  "guarded": 0,
+  "tag": "w3_c2_margin",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.0,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "MARGIN_SIGMA": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/singapore_3",
+  "score": 0.006430901822694982,
+  "steps": 8640,
+  "comfort": 3.06308400157107e-06,
+  "energy": 0.00522513634543808,
+  "carbon": 0.0012027023917322477,
+  "sim_s": 1531.0,
+  "policy_s": 37.4,
+  "rss_mb": 731,
+  "guarded": 0,
+  "tag": "w3_c3_rel8",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "OCC_RELEASE_COLD": 8.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_7/phoenix_3",
+  "score": 0.005256468327151724,
+  "steps": 8640,
+  "comfort": 1.5300966561397894e-05,
+  "energy": 0.0042508720685494935,
+  "carbon": 0.000990295291473198,
+  "sim_s": 717.4,
+  "policy_s": 29.2,
+  "rss_mb": 530,
+  "guarded": 0,
+  "tag": "w3_c5_nc2",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "NC_OFFSET": 2.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/singapore_3",
+  "score": 0.006430901822694982,
+  "steps": 8640,
+  "comfort": 3.06308400157107e-06,
+  "energy": 0.00522513634543808,
+  "carbon": 0.0012027023917322477,
+  "sim_s": 1234.0,
+  "policy_s": 29.7,
+  "rss_mb": 730,
+  "guarded": 0,
+  "tag": "w3_c5_nc2",
+  "params": {
+   "EMPTY_ADAPTIVE": true,
+   "SOAK_LEAD": true,
+   "BASE_MARGIN": 0.03,
+   "NIGHT_COOL": true,
+   "NC_HEAT_RATIO": 1.0,
+   "NC_OFFSET": 2.0
+  },
+  "steps_req": 8640
+ }
+]

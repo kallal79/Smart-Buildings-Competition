@@ -1,0 +1,34 @@
+{
+ "tag": "w5_c1_dep",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "EMPTY_ADAPTIVE": true,
+  "SOAK_LEAD": true,
+  "BASE_MARGIN": 0.03,
+  "NIGHT_COOL": true,
+  "NC_HEAT_RATIO": 1.0,
+  "OCC_BAYES": true,
+  "OB_DEPART_ONLY": true,
+  "OB_TAIL": 0.001,
+  "OB_SIGMA_MIN": 0.2,
+  "OB_P": 0.99
+ },
+ "steps": 8640,
+ "mean": 0.013845855623852306,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_1/phoenix_5",
+   "score": 0.013845855623852306,
+   "steps": 8640,
+   "comfort": 3.659744243846557e-05,
+   "energy": 0.011225675539883224,
+   "carbon": 0.0025835826330849504,
+   "sim_s": 848.9,
+   "policy_s": 21.0,
+   "rss_mb": 186,
+   "guarded": 0
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+  w5_c1_dep                building_train_1/fairbanks_1   0.042031  comfort 0.000684 energy 0.011883 carbon 0.029463  (8640 st, sim 843.7s pol 21.2s, 173 MB, guarded 0)
+w5_c1_dep: mean 0.042031 over 1/1 scenarios, 8640 steps, 884s

@@ -1,0 +1,26 @@
+{
+ "tag": "v2_ea_soak",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "EMPTY_ADAPTIVE": true,
+  "SOAK_LEAD": true
+ },
+ "steps": 8640,
+ "mean": 0.041922018515903665,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_1/fairbanks_1",
+   "score": 0.041922018515903665,
+   "steps": 8640,
+   "comfort": 0.0005370020234796712,
+   "energy": 0.011892525963084427,
+   "carbon": 0.0294924905408879,
+   "sim_s": 2141.8,
+   "policy_s": 58.9,
+   "rss_mb": 126,
+   "guarded": 0
+  }
+ ]
+}

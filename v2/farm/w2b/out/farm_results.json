@@ -1,0 +1,178 @@
+[
+ {
+  "scenario": "building_train_1/fairbanks_1",
+  "score": 0.04222119942056216,
+  "steps": 8640,
+  "comfort": 0.0005226252578408239,
+  "energy": 0.011996976056006385,
+  "carbon": 0.029701598085523997,
+  "sim_s": 1106.4,
+  "policy_s": 31.6,
+  "rss_mb": 629,
+  "tag": "w2_ml",
+  "params": {
+   "MONDAY_LEAD": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/fairbanks_2",
+  "score": 0.01017666181420846,
+  "steps": 8640,
+  "comfort": 4.3316541990323156e-05,
+  "energy": 0.002864304390843856,
+  "carbon": 0.007269040896860519,
+  "sim_s": 2029.4,
+  "policy_s": 61.9,
+  "rss_mb": 792,
+  "tag": "w2_ea",
+  "params": {
+   "EMPTY_ADAPTIVE": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/fairbanks_2",
+  "score": 0.010234565378465066,
+  "steps": 8640,
+  "comfort": 8.867161987175373e-05,
+  "energy": 0.002854579298004102,
+  "carbon": 0.007291314470179448,
+  "sim_s": 2017.9,
+  "policy_s": 61.8,
+  "rss_mb": 792,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_8/fairbanks_8",
+  "score": 0.020475974535574332,
+  "steps": 8640,
+  "comfort": 3.6300241582445375e-05,
+  "energy": 0.005518369620859037,
+  "carbon": 0.014921304669304077,
+  "sim_s": 677.2,
+  "policy_s": 25.7,
+  "rss_mb": 521,
+  "tag": "w2_bm03",
+  "params": {
+   "BASE_MARGIN": 0.03
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_7/minneapolis_1",
+  "score": 0.03185072749490616,
+  "steps": 8640,
+  "comfort": 0.00010374402917440206,
+  "energy": 0.009251745679230582,
+  "carbon": 0.02249523778052375,
+  "sim_s": 742.5,
+  "policy_s": 31.1,
+  "rss_mb": 530,
+  "tag": "w2_lpk08",
+  "params": {
+   "LEAD_HOURS_PER_K": 0.08
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x1/minneapolis_1",
+  "score": 0.02798999816856546,
+  "steps": 8640,
+  "comfort": 0.00011123748156987764,
+  "energy": 0.008054270665160125,
+  "carbon": 0.019824490053048042,
+  "sim_s": 1371.9,
+  "policy_s": 42.4,
+  "rss_mb": 686,
+  "tag": "w2_ml",
+  "params": {
+   "MONDAY_LEAD": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x2/denver_1",
+  "score": 0.00796477976968567,
+  "steps": 8640,
+  "comfort": 5.434188896875488e-05,
+  "energy": 0.002294456269854125,
+  "carbon": 0.005615981600749353,
+  "sim_s": 1266.8,
+  "policy_s": 45.2,
+  "rss_mb": 635,
+  "tag": "w2_ea",
+  "params": {
+   "EMPTY_ADAPTIVE": true
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_x2/denver_1",
+  "score": 0.008063687466196994,
+  "steps": 8640,
+  "comfort": 0.00011184425979321432,
+  "energy": 0.0022971865888220503,
+  "carbon": 0.005654656617748321,
+  "sim_s": 1286.2,
+  "policy_s": 45.9,
+  "rss_mb": 635,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_5/denver_3",
+  "score": 0.0033698461897407233,
+  "steps": 8640,
+  "comfort": 2.545114386273264e-05,
+  "energy": 0.0010125645145314128,
+  "carbon": 0.0023318305289800932,
+  "sim_s": 1511.8,
+  "policy_s": 50.5,
+  "rss_mb": 699,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_4/atlanta_5",
+  "score": 0.006196513535997981,
+  "steps": 8640,
+  "comfort": 5.833152848171922e-07,
+  "energy": 0.0050298417516741415,
+  "carbon": 0.0011660884673376098,
+  "sim_s": 1250.7,
+  "policy_s": 33.6,
+  "rss_mb": 729,
+  "tag": "w2_cw15",
+  "params": {
+   "COMFORT_W_PER_K": 15000.0
+  },
+  "steps_req": 8640
+ },
+ {
+  "scenario": "building_train_2/singapore_1",
+  "score": 0.004536601247791075,
+  "steps": 8640,
+  "comfort": 1.747752544171514e-08,
+  "energy": 0.003650891983508177,
+  "carbon": 0.0008856917866793559,
+  "sim_s": 1501.9,
+  "policy_s": 42.9,
+  "rss_mb": 788,
+  "tag": "w2_nc",
+  "params": {
+   "NIGHT_COOL": true
+  },
+  "steps_req": 8640
+ }
+]

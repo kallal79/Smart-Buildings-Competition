@@ -1,0 +1,56 @@
+[{"stream_name":"stdout","time":13.429822394,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":13.429928749,"data":"  building_train_4 + minneapolis_8 -\u003e smart_buildings/extra_scenarios/building_train_4/minneapolis_8\n"}
+,{"stream_name":"stdout","time":13.429934491,"data":"\n"}
+,{"stream_name":"stdout","time":13.429937602,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":17.719205266,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":17.719239067,"data":"  building_x1 + singapore_5 -\u003e smart_buildings/extra_scenarios/building_x1/singapore_5\n"}
+,{"stream_name":"stdout","time":17.719244343,"data":"\n"}
+,{"stream_name":"stdout","time":17.719247675,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stderr","time":1203.104644365,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1203.104890078,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1203.104902249,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1203.104909212,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":1203.10701098,"data":"nmindui_base building_train_1/fairbanks_1 0.042412084582602566 1185\n"}
+,{"stream_name":"stderr","time":1610.488744123,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1610.488820608,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1610.489020348,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1610.489031321,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1669.873066197,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1669.87311432,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1669.873120776,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1669.873127271,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1997.180116165,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1997.180165191,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":1997.180172545,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":1997.180179022,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":2182.191895329,"data":"nmindui_base building_train_2/fairbanks_2 0.010240592951221835 2164\n"}
+,{"stream_name":"stdout","time":2182.192467969,"data":"nmindui_base building_train_4/fairbanks_4 0.0010978253086006118 2164\n"}
+,{"stream_name":"stdout","time":2182.192896268,"data":"nmindui_base building_train_5/fairbanks_5 0.0013434346006007487 2164\n"}
+,{"stream_name":"stdout","time":2182.193370378,"data":"nmindui_base building_train_7/fairbanks_7 0.007080751919693285 2164\n"}
+,{"stream_name":"stderr","time":2182.19408748,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2182.194101117,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2182.194730149,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2182.19474459,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2288.870789138,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2288.870823936,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2288.87083101,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2288.87083775,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":2288.870856885,"data":"nmindui_base building_train_8/fairbanks_8 0.020526592245180466 2271\n"}
+,{"stream_name":"stdout","time":2858.331298776,"data":"nmindui_base building_train_4/minneapolis_8 0.005726742702932841 2840\n"}
+,{"stream_name":"stderr","time":2858.331494562,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2858.33151049,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2858.331516751,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2858.33152333,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2955.695732566,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2955.695776476,"data":"  warnings.warn(\n"}
+,{"stream_name":"stderr","time":2955.695783105,"data":"/kaggle/working/sbroot/kaggle_evaluation/core/templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?\n"}
+,{"stream_name":"stderr","time":2955.69578927,"data":"  warnings.warn(\n"}
+,{"stream_name":"stdout","time":2955.696460346,"data":"nmindui_base building_x1/singapore_5 0.00671652432319863 2937\n"}
+,{"stream_name":"stdout","time":2955.735799599,"data":"done 2937\n"}
+,{"stream_name":"stderr","time":2958.435653175,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2958.435729713,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2958.740859216,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2958.740888696,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2959.778321794,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2960.436458485,"data":"[NbConvertApp] Writing 311191 bytes to __results__.html\n"}
+]

@@ -1,0 +1,2 @@
+<unknown>:1: SyntaxWarning: invalid escape sequence '\e'
+480 events, occupancy history (2880, 51) -> D:\ml-work\sbsim\v2\results\evidence_building_x1__minneapolis_1.npz

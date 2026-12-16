@@ -1,0 +1,24 @@
+{
+ "tag": "v2_nightcool",
+ "module": "D:\\ml-work\\sbsim\\v2\\policies\\hbd_v2.py",
+ "params": {
+  "NIGHT_COOL": true
+ },
+ "steps": 8640,
+ "mean": 0.005278800429329432,
+ "n_ok": 1,
+ "n": 1,
+ "results": [
+  {
+   "scenario": "building_train_7/phoenix_3",
+   "score": 0.005278800429329432,
+   "steps": 8640,
+   "comfort": 5.857190907426633e-06,
+   "energy": 0.004274050716678847,
+   "carbon": 0.0009988925269180811,
+   "sim_s": 479.0,
+   "policy_s": 18.2,
+   "rss_mb": 94
+  }
+ ]
+}

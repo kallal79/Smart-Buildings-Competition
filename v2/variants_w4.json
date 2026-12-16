@@ -1,0 +1,5 @@
+{
+ "w3_c1": {"EMPTY_ADAPTIVE": true, "SOAK_LEAD": true, "BASE_MARGIN": 0.03, "NIGHT_COOL": true, "NC_HEAT_RATIO": 1.0},
+ "w3_c2_margin": {"EMPTY_ADAPTIVE": true, "SOAK_LEAD": true, "BASE_MARGIN": 0.0, "NIGHT_COOL": true, "NC_HEAT_RATIO": 1.0, "MARGIN_SIGMA": 2.0},
+ "w4_c1_bayes": {"EMPTY_ADAPTIVE": true, "SOAK_LEAD": true, "BASE_MARGIN": 0.03, "NIGHT_COOL": true, "NC_HEAT_RATIO": 1.0, "OCC_BAYES": true, "OB_TAIL": 0.001, "OB_SIGMA_MIN": 0.3, "OB_P": 0.999}
+}

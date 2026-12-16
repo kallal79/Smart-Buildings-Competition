@@ -1,0 +1,37 @@
+[{"stream_name":"stdout","time":14.246838451,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":14.24689412,"data":"  building_train_1 + minneapolis_2 -\u003e smart_buildings/extra_scenarios/building_train_1/minneapolis_2\n"}
+,{"stream_name":"stdout","time":14.246902851,"data":"\n"}
+,{"stream_name":"stdout","time":14.246906883,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":18.657229638,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":18.657265033,"data":"  building_train_2 + fairbanks_3 -\u003e smart_buildings/extra_scenarios/building_train_2/fairbanks_3\n"}
+,{"stream_name":"stdout","time":18.657272125,"data":"\n"}
+,{"stream_name":"stdout","time":18.657276895,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":22.947780831,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":22.947813624,"data":"  building_train_4 + minneapolis_8 -\u003e smart_buildings/extra_scenarios/building_train_4/minneapolis_8\n"}
+,{"stream_name":"stdout","time":22.947819922,"data":"\n"}
+,{"stream_name":"stdout","time":22.947824815,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":27.224063091,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":27.224095182,"data":"  building_train_5 + fairbanks_6 -\u003e smart_buildings/extra_scenarios/building_train_5/fairbanks_6\n"}
+,{"stream_name":"stdout","time":27.224103975,"data":"\n"}
+,{"stream_name":"stdout","time":27.224112702,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":31.281848107,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":31.281878047,"data":"  building_x2 + minneapolis_1 -\u003e smart_buildings/extra_scenarios/building_x2/minneapolis_1\n"}
+,{"stream_name":"stdout","time":31.281883892,"data":"\n"}
+,{"stream_name":"stdout","time":31.281888067,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":1251.613258584,"data":"w3_c2_margin building_train_1/minneapolis_2 0.01613177228290523 1220\n"}
+,{"stream_name":"stdout","time":2227.786133599,"data":"w3_c2_margin building_train_2/fairbanks_3 0.00661059403888068 2196\n"}
+,{"stream_name":"stdout","time":2227.787033216,"data":"w3_c2_margin building_train_4/fairbanks_4 0.0010803548405348279 2196\n"}
+,{"stream_name":"stdout","time":2227.788345885,"data":"w3_c2_margin building_train_4/minneapolis_8 0.005644542300265383 2196\n"}
+,{"stream_name":"stdout","time":2896.592616508,"data":"w3_c2_margin building_train_5/fairbanks_5 0.0012110134140782605 2865\n"}
+,{"stream_name":"stdout","time":3169.703013677,"data":"w3_c2_margin building_train_5/fairbanks_6 0.0011151245595623618 3138\n"}
+,{"stream_name":"stdout","time":3169.703056326,"data":"w3_c2_margin building_train_7/fairbanks_7 0.007066058148961087 3138\n"}
+,{"stream_name":"stdout","time":3169.703992381,"data":"w3_c2_margin building_train_8/fairbanks_8 0.02012394442725862 3138\n"}
+,{"stream_name":"stdout","time":3488.512195892,"data":"w3_c1 building_x2/minneapolis_1 0.013964740811886882 3457\n"}
+,{"stream_name":"stdout","time":3488.559424388,"data":"done 3457\n"}
+,{"stream_name":"stderr","time":3491.373087133,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3491.373137104,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3491.696509576,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3491.696547318,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3492.841349122,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3493.486061248,"data":"[NbConvertApp] Writing 328068 bytes to __results__.html\n"}
+]

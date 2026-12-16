@@ -1,0 +1,15 @@
+Kernel version 1 successfully pushed.  Please check progress at https://www.kaggle.com/code/kallalmukherjer/sb-hbd-v2-c1
+pushed kallalmukherjer/sb-hbd-v2-c1 version 1
+kallalmukherjer/sb-hbd-v2-c1 has status "KernelWorkerStatus.COMPLETE"
+Output file downloaded to v2/subs/sb-hbd-v2-c1/out\submission.parquet
+Kernel log downloaded to v2/subs/sb-hbd-v2-c1/out\sb-hbd-v2-c1.log 
+total 8
+drwxr-xr-x 1 USER 197121    0 Dec  5 21:43 .
+drwxr-xr-x 1 USER 197121    0 Dec  5 21:43 ..
+-rw-r--r-- 1 USER 197121 2511 Dec  5 21:43 sb-hbd-v2-c1.log
+-rw-r--r-- 1 USER 197121  946 Dec  5 16:12 submission.parquet
+[gateway] building_train_1/atlanta_2: mean reward=-0.0026 over 8641 steps in 736s\n
+[gateway] mean scenario reward total, for logs only: -0.0026\n
+Submission ref: 59399173
+3 submissions remaining today.
+SUBMITTED kallalmukherjer/sb-hbd-v2-c1 v1

@@ -1,0 +1,2 @@
+  sb_c1_fb1_10d            building_train_1/fairbanks_1   0.049023  comfort 0.001052 energy 0.013784 carbon 0.034187  (2880 st, sim 667.5s pol 18.1s, 136 MB, guarded 0)
+sb_c1_fb1_10d: mean 0.049023 over 1/1 scenarios, 2880 steps, 728s

@@ -1,0 +1,16 @@
+[
+ {
+  "tag": "dry",
+  "params": {
+   "BASE_MARGIN": 0.08
+  },
+  "scenario": "building_x2/denver_1",
+  "steps": 30
+ },
+ {
+  "tag": "dry",
+  "params": {},
+  "scenario": "building_train_2/singapore_1",
+  "steps": 30
+ }
+]

@@ -1,0 +1,28 @@
+[{"stream_name":"stdout","time":15.961738695,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":15.961812518,"data":"  building_train_7 + minneapolis_1 -\u003e smart_buildings/extra_scenarios/building_train_7/minneapolis_1\n"}
+,{"stream_name":"stdout","time":15.961821138,"data":"\n"}
+,{"stream_name":"stdout","time":15.961825297,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":20.453785577,"data":"Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings/extra_scenarios\n"}
+,{"stream_name":"stdout","time":20.453820601,"data":"  building_x2 + denver_1 -\u003e smart_buildings/extra_scenarios/building_x2/denver_1\n"}
+,{"stream_name":"stdout","time":20.453826223,"data":"\n"}
+,{"stream_name":"stdout","time":20.453830433,"data":"Done. Generated 1 scenario(s).\n"}
+,{"stream_name":"stdout","time":1227.468650297,"data":"w3_c1 building_train_1/fairbanks_1 0.04192556503795391 1206\n"}
+,{"stream_name":"stdout","time":1227.469074732,"data":"w3_c1 building_train_7/minneapolis_1 0.0318046442196082 1206\n"}
+,{"stream_name":"stdout","time":1227.470898713,"data":"w3_c3_rel8 building_train_1/fairbanks_1 0.04200229366655953 1206\n"}
+,{"stream_name":"stdout","time":1227.471327423,"data":"w3_c4_late10 building_train_1/fairbanks_1 0.04202092494173384 1206\n"}
+,{"stream_name":"stdout","time":1633.626703999,"data":"w3_c4_late10 building_train_7/minneapolis_1 0.0318046442196082 1612\n"}
+,{"stream_name":"stdout","time":2838.274805105,"data":"w3_c1 building_train_5/denver_3 0.003404018447417069 2817\n"}
+,{"stream_name":"stdout","time":2838.275708285,"data":"w3_c1 building_train_1/phoenix_5 0.013932665278129948 2817\n"}
+,{"stream_name":"stdout","time":2838.276368303,"data":"w3_c2_margin building_x2/denver_1 0.007882388897859175 2817\n"}
+,{"stream_name":"stdout","time":2838.278256436,"data":"w3_c2_margin building_train_1/phoenix_5 0.01392524975488885 2817\n"}
+,{"stream_name":"stdout","time":3795.247256891,"data":"w3_c3_rel8 building_train_4/atlanta_5 0.006032722119978 3774\n"}
+,{"stream_name":"stdout","time":3905.563755728,"data":"w3_c5_nc2 building_train_4/atlanta_5 0.006036164955408776 3884\n"}
+,{"stream_name":"stdout","time":4403.106041133,"data":"w3_c5_nc2 building_train_2/singapore_1 0.004548990700777722 4382\n"}
+,{"stream_name":"stdout","time":4403.147854884,"data":"done 4382\n"}
+,{"stream_name":"stderr","time":4405.899556772,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4405.899593192,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4406.279637015,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4406.279672094,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4407.376025361,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4408.032574026,"data":"[NbConvertApp] Writing 329875 bytes to __results__.html\n"}
+]

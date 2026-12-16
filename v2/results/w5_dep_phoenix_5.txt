@@ -1,0 +1,2 @@
+  w5_c1_dep                building_train_1/phoenix_5     0.013846  comfort 0.000037 energy 0.011226 carbon 0.002584  (8640 st, sim 848.9s pol 21.0s, 186 MB, guarded 0)
+w5_c1_dep: mean 0.013846 over 1/1 scenarios, 8640 steps, 890s

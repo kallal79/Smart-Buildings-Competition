@@ -1,0 +1,5 @@
+building_train_1/fairbanks_1: score 0.042412 comfort 0.000715 energy 0.012003 carbon 0.029694 (8640 steps, 821s) -> diag_nmindui_building_train_1__fairbanks_1.npz
+D:\ml-work/sbsim/data\kaggle_evaluation\core\templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?
+  warnings.warn(
+D:\ml-work/sbsim/data\kaggle_evaluation\core\templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?
+  warnings.warn(

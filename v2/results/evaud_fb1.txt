@@ -1,0 +1,1 @@
+445 events, occupancy history (2880, 39) -> D:\ml-work\sbsim\v2\results\evidence_building_train_1__fairbanks_1.npz

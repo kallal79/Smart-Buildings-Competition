@@ -1,0 +1,17 @@
+Generating 1 building(s) x 1 weather(s) = 1 scenario(s) into smart_buildings\extra_scenarios
+  building_x2 + denver_1 -> smart_buildings\extra_scenarios\building_x2/denver_1
+
+Done. Generated 1 scenario(s).
+<unknown>:1: SyntaxWarning: invalid escape sequence '\e'
+dry building_x2/denver_1 0.0 17
+D:\ml-work/sbsim/v2/farm/dry/work/sbroot\kaggle_evaluation\core\templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?
+  warnings.warn(
+D:\ml-work/sbsim/v2/farm/dry/work/sbroot\kaggle_evaluation\core\templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?
+  warnings.warn(
+dry building_train_2/singapore_1 0.0 39
+D:\ml-work/sbsim/v2/farm/dry/work/sbroot\kaggle_evaluation\core\templates.py:180: RuntimeWarning: SmartBuildingsInferenceServer was never used. Did you forget to call SmartBuildingsInferenceServer(...).run()?
+  warnings.warn(
+D:\ml-work/sbsim/v2/farm/dry/work/sbroot\kaggle_evaluation\core\templates.py:180: RuntimeWarning: GymInferenceServer was never used. Did you forget to call GymInferenceServer(...).run()?
+  warnings.warn(
+done 39
+ 
